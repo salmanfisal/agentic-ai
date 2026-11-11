@@ -33,7 +33,7 @@ imagine two arrows starting from the same point.the dot product tells us how str
 
 there are three important cases:
 
-case 1: same direction Angle=0
+CASE 1: same direction Angle=0
 
 WHERE |A|= magnitude of vector A
         |B| = magnitude of vector B
@@ -442,4 +442,207 @@ Latency                                                         Time taken to co
 HNSW                                                            Graph-based ANN algorithm
 
 FAISS                                                           Library for efficient vector search '''
+
+
+6. HNSW (hierarical navigable small world)
+
+1, how HNSW organizes vectors into a graph.
+2, why it uses multiple hierarchical layers.
+3, how searching works step by step.
+4, what M,edConstruction. and efSearch mean.
+5, how to implement HNSW using FAISS in python.
+
+1. understanding the problem
+    imagine you have 1 million embedding vectors.each vector represents a document
+    doc1=  [0.12,0.45,0.89]
+    doc2 = [0.32,0.51,0.76]
+    doc3 = [0.91,0.11,0.23]
+    doc4= [0.15,0.48,0.85]
+
+A user submits a query and you convert it into embedding query=[0.14,0.46,0.87]
+we need to find he closest document vectors.
+checking 1 million vectors is expensive. HNSW solves this by connecting vectors into a navigable graph.
+
+2. what is a graph in HNSW
+   a graph consist of:
+       .Nodes: individual vectors.
+       .Edges: connections between vectors.
+       .Neighbors: Nodes connected to another node.
+   
+if two vectors are similar, HNSW can connect them through an edge
+if we want to search for a vector similar to E, we can navigate through connected nodes instead of comparing against every vector.
+but there's a problem.
+what if our graph contains thousands of nodes ?
+
+searching through it could still be expensive.
+That's why HNSW introduces hierarchical layes.
+
+
+3. Why does HNSW use multiple layers ?
+   think of google maps. if you want to travel from Hyderabad to Delhi, you don't navigate through every small street in india.
+   instead:
+       . first, you use major highways.
+       . Then, you move to regional roads.
+       . Finally, you navigate through local streets.
+   
+   HNSW uses vectors into multiple layers.it organizes vectors into multiple layers.
+
+   Layer                        purpose                            Number of nodes
+
+   Layer 2                    long-distance navigation                very few
+
+   Layer 1                    Intermediate navigation                  More
+
+   Layer 0                    Detailed local search                    All vectors
+
+   important: Every node in an upper layer also exists in the layers below it.
+   Layer 0 contains the complete dataset. upper layers contain progressively smaller subsets.
+   the hierarchy allows us to navigate quickly toward the relevant region.
+
+4. how HNSW search actually works
+   let's walk through a example. suppose we have he following graph: our query vector is Q.
+   the search happens in three stages.
+
+   Stage 1- start at the top layer
+   HNSW selects an entry point. it calculates the distance between the query and the current node's neighbors.
+   it moves to a neighbor if that neighbor is closer to the query. this is called Greedy Search.
+
+   Stage 2 - Move down the hierarchy
+    once it cannot find a closer neighbor at the current layer, it moves to the next lower layer.
+   it carries the current best node as its starting point. it repeats the process.
+
+   Stage 3 - Search Layer 0
+   At the bottom layer, it performs a more detailed search, considering multiple candidate nodes.
+   finally, it returns the closest candidates found.
+   
+   The important insight:
+    instead of searching every vector, HNSW uses the graph to navigate toward promising regions.
+
+5. Understanding HNSW parameters
+   this is particularly important when configuring vector databases. there are three parameters you should understand.
+
+   A. M - Number of connections
+   M controls the approximate maximum number of connections maintained per node.
+   for example:
+       index = faiss.IndexHNSWFlat(384,32)
+   here:
+       . 384 = embedding dimensions.
+       . 32 = M, graph connectivity parameter.
+   what happens when M changes ?
+
+   M value                     Effect
+   8                            Fewer connections, lower memory
+   16                           Moderate connectivity
+   32                           Higher connectivity, more memory
+   64                           Even higher connectivity and memory
+
+   Increasing M can improve graph connectivity and recall, but increases memory consumption and construction cost.
+
+B. efConstruction - index construction quality
+    this parameter controls how many candidate neighbors are considered when building the graph.
+    
+    example: index.hnsw.efConstruction=200
+think of it this way:
+    when inserting a new vector, HNSW needs to identify good neighboring vectors.
+
+A higher efConstruction generally means:
+    . More candidates are examined.
+    . Better graph construction opportunities.
+    . Higher indexing time.
+    . Potentially better search recall.
+
+C. efSearch - Search quality
+    this controls the candidate search list during querying.
+    example: index.hnsw.efSearch = 100
+    
+efSearch                        Typical behavior
+    10                          Faster,potentially lower recall
+    50                          Moderate search effort
+    100                         More search effort
+    200                         Higher search effort, potentially better recall
+
+Remember this distinction:
+    . M --> Graph connectivity.
+    . efConstruction --> Graph building effort.
+    . efSearch --> Query-tine search effort.
+these parameters are not accuracy percentages or fixed numbers of final results.
+
+
+6. Pratical implementation using FAISS
+   let's implement a more realistic example first install: mpip install faiss-cpu numpy
+
+   Now create an HNSW index:
+
+   import numpy as np
+   import faiss
+
+   #configuration
+   dimension = 384
+   num_vectors = 10000
+
+   #Generate sample embedding vectors
+   vectors = np.random.random((num_vectors,dimension)).astype("float32")
+
+   #create HNSW index
+   index = faiss.IndexHNSWFlat(dimension,32,faiss.METRIC_L2)
+
+   #configure graph construction
+   index.hnsw.efConstruction = 200
+
+   #Add vectors
+   index.add(vectors)
+
+   #configure search
+   index.hnsw.efSearch = 100
+
+   #Generate query vector
+   query = np.random.random((1,dimension)).astype("float32")
+    
+    #Find 5 nearest neighbors
+       distances,indices = index.search(query,5)
+   print("Nearest vectors IDs:",indices)
+   print("Distances:",disances)
+
+Here is what happens:
+    1. we generate 10,000 vectors.
+    2. we create an HNSW graph with connectivity parameter 32.
+    3. we build the graph by inserting vectors.
+    4. we configure search effort to 100.
+    5. we search for the five nearest vectors.
+
+Note: this is a synthetic demonstration, not a benchmark. for a fair speed comparison, use the same dataset and distance metric with both exact and approximate indexes.
+
+
+7. How do we measure ANN quality?
+   there is one important concept: Recall@K.
+   suppose exact search returns these five nearest neighbors. exact={1,2,3,4,5}
+
+   ANN returns: approx={1,2,3,6,7
+These results overlap. therefore:
+    Recall@5 = 3/5 = 0.6
+       Recall@5 = 60%
+   this means ANN retrieved 60% of the true top-five neighbors.
+the objective is to achieve high recall while maintaining low search latency.
+in real systems, we benchmark different efSearch values to find a suitable trade-off.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
