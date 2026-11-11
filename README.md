@@ -293,7 +293,6 @@ for example:
 your database contains :
 
 Document                                                  vector
-
 Doc A                                                    [0.3,0.5,0.7]
 Doc B                                                    [0.9,0.1,0.2]
 Doc C                                                    [0.2,0.6,0.9]
