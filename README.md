@@ -1,32 +1,36 @@
-import pandas as pd
-import numpy as np
-from matplotlib import pyplot as plt
+    import pandas as pd
+    import numpy as np
 
-data=np.array([1,2,3,4,5,6])
-data1 = np.array([20,30,40,50])
+    from matplotlib import pyplot as plt
 
-print(data1.reshape(2,2))
-print(data.size)
+    data=np.array([1,2,3,4,5,6])
+    data1 = np.array([20,30,40,50])
 
-norm = np.linalg.norm(data)
-''' this is known as vector magnitude where suppose
-we will take a vector then create squareroot with the vector and then we get a final magnitude of the vector |A| '''
-print(norm)
+    print(data1.reshape(2,2))
+    print(data.size)
 
-def dotproduct(a,b):
-    data=np.array(a)
-    data1 = np.array(b)
-    print(np.dot(data,data1))
-    ''' where it will do internally multipy as two vectors and produce a single number (scaler) 
-    ex: two vector multipy each and the get final scaler value '''
-    for i in range(len(data)):
-       res= data[i]*data1[i]
-    return res
+    norm = np.linalg.norm(data)
 
-print(dotproduct([1,2,3,4,5,6],[20,30,40,50,60,70]))
+    ''' this is known as vector magnitude where suppose
+    we will take a vector then create squareroot with the vector and then we get a final magnitude of the vector |A| '''
+
+    print(norm)
+
+	def dotproduct(a,b):
+  	  data=np.array(a)
+   	 data1 = np.array(b)
+   	 print(np.dot(data,data1))
+    	''' where it will do internally multipy as two vectors and produce a single number (scaler) 
+    	ex: two vector multipy each and the get final scaler value '''
+    	for i in range(len(data)):
+       		res= data[i]*data1[i]
+    	return res
+
+    print(dotproduct([1,2,3,4,5,6],[20,30,40,50,60,70]))
 
 ''' geometric interpretation of dot product
 here is the main question what does the two vectors say about the two vectors ?
+
 ANS : DOT PRODUCT MEASURES DIRECTIONAL ALIGNMENT
 
 imagine two arrows starting from the same point.the dot product tells us how strongly two vectors align with each other.
@@ -47,6 +51,7 @@ WHERE |A|= magnitude of vector A
     the dot product is positive.
 
 CASE 2: perpindicular directions ANGEL=90
+
     A.B =|A||B|COS(90)
 
     SINCE COS(90)=0
@@ -105,9 +110,10 @@ cosineSimilarity([1,2,3,4,5,6],[20,30,40,50,60,70])
 
 
 
-''' lesson 4 VECTOR SIMILARITY IN AI APPLICATIONS
+# lesson 4 VECTOR SIMILARITY IN AI APPLICATIONS
 
 1 what is embedding ?
+
     an embedding is a numerical representation of data. for ex, imagine you have these sentences
         "I LOVE PROGRAMMING."
         "I ENJOY WRITING CODE."
@@ -130,6 +136,7 @@ For illustration:
 these are fictional vectors, not actual model-generated embeddings.
 
 notice-something:
+
     A and B have similar numerical patterns.
     A and C have different numerical patterns
 
@@ -196,7 +203,8 @@ Let's implement a miniature semantic search system
         query = np.array([0.85,0.85,0.75])
 
 we calculate the cosine similarity between the query and each document '''
-def cosineSimilarity(query,embedding):
+
+	def cosineSimilarity(query,embedding):
         vectorA = np.array(query)
         vectorB = np.array(embedding)
         magA = np.linalg.norm(vectorA)
@@ -213,23 +221,26 @@ documents =["python is used for machine learnng","javascript is used for fronten
 embeddings = np.array([
     [0.9,0.8,0.7],[0.1,0.2,0.3],[0.8,0.9,0.8]
 ])
+
 query = np.array([0.85,0.85,0.75])
 
 
-scores=[]
-for embedding in embeddings:
-    score=cosineSimilarity(query,embedding)
-    scores.append(score)
-for doc,score in zip(documents,scores):
+	scores=[]
+	for embedding in embeddings:
+    	score=cosineSimilarity(query,embedding)
+    	scores.append(score)
+		
+	for doc,score in zip(documents,scores):
     print(doc,score)
 
-print(cosineSimilarity( [0.9,0.8,0.7],[0.1,0.2,0.3]))
+	print(cosineSimilarity( [0.9,0.8,0.7],[0.1,0.2,0.3]))
 
-# this gives us a similarity score for each document.
+ this gives us a similarity score for each document.
 
-# we can rank the documents
+ we can rank the documents
 '''
 ranked = sorted(zip(documents,scores),key=lambda x:x[1],reverse=True)
+
 for doc,score in ranked:
     print(f"{score:.4f}-->{doc}") '''
 
@@ -240,17 +251,15 @@ IMPORTANT: these manually assigned vectors demonstrate the retrieval mathematics
 by a trained embedding model.similarly scores are not guaranteed to represent human relevance perfectly. '''
 
 
-
-
 query1 = np.array([0.85,0.85,0.75])
 
-def cosine_similarity(query,embedd):
-    vectorQuery = np.array(query)
-    vectorembedd = np.array(embedd)
-    magQuery = np.linalg.norm(vectorQuery)
-    magEmbedd = np.linalg.norm(vectorembedd)
-    if magQuery ==0 or magEmbedd ==0:
-        raise valueError("magnitude is zero")
+	def cosine_similarity(query,embedd):
+    	vectorQuery = np.array(query)
+    	vectorembedd = np.array(embedd)
+   	 magQuery = np.linalg.norm(vectorQuery)
+    	magEmbedd = np.linalg.norm(vectorembedd)
+    	if magQuery ==0 or magEmbedd ==0:
+      	  raise valueError("magnitude is zero")
 
     dot = np.dot(vectorQuery,vectorembedd)
     cosineSim = dot/(magQuery*magEmbedd)
@@ -269,21 +278,24 @@ for score,res in zip(similar,documents):
 
 
 
-'''
-#Approximate Nearest Neighbour(ANN)
+# Approximate Nearest Neighbour(ANN)
 
 most important topic in Vector DataBases,semantic search,RAG, and agentic AI.
 
 ANN is a fundamental concept you'll encounter when building applications such as
 
 chatgPT-like systems
+
 retrival-augmented generations(RAG)
+
 semantic search engines
+
 Recommentation systemsAL-powered documents
 
 lets understand it from the mathematical foundation to pratical python implementation.
 
-What is Nearest Neighbor(NN)
+What is Nearest Neighbor(NN)?
+
 imagine you have 1 million vectors stored in a vector database. a user searches " find documents related to how does a machine learning work ?"
 your application converts this query into an embedding vector.
 
@@ -292,25 +304,29 @@ for example:
 
 your database contains :
 
-Document                                                  vector
-Doc A                                                    [0.3,0.5,0.7]
-Doc B                                                    [0.9,0.1,0.2]
-Doc C                                                    [0.2,0.6,0.9]
-Doc D                                                    [0.1,0.4,0.8]
+	Document                                                  vector
+	Doc A                                                    [0.3,0.5,0.7]
+	Doc B                                                    [0.9,0.1,0.2]
+	Doc C                                                    [0.2,0.6,0.9]
+	Doc D                                                    [0.1,0.4,0.8]
 
 WE WANT TO FIND WHICH Document  vector is closest to the query vector.
 
 
-#2. Exact Nearest Neighbor(ENN)
+# 2. Exact Nearest Neighbor(ENN)
 
 the simple approach is to calculate the distance between the query vector and every vector in the database.
 
 for example, using Euclidean distance:
+
 d(A,B)=sqrt(i=1 to n (A(i)-B(i))^2)
 
 lets calculate the distance between our query and Doc A.
+
  Q=[0.2,0.5,0.8]
+ 
  A= [0.3.0.5.0.7]
+ 
  d(A,B)=sqrt(i=1 to n (0.2-0.3)^2 +  (0.5-0.5)^2 +  (0.8-0.7)^2 )
 
  =sqrt(0.01+0+0.01)
@@ -350,74 +366,90 @@ ANN does not mean randomly selecting vectors.it uses indexing structures and sea
 Three popular ANN algorithms:
 these are particularly important for AI engineering.
 
-#1. HNSW(Hierarchical Navigabe small world):
+# 1. HNSW(Hierarchical Navigabe small world):
+
 creates multiple layers of interconnected vector nodes.search starts at a higher layer and navigates toward nearby vectors.
 
-#2. IVF(inverted File Index):
+# 2. IVF(inverted File Index):
+
 Groups vectors into clusters using techniques such as k-means. search focuses on the most relevant clusters.
 
-#3. PQ(product Quantization)
+# 3. PQ(product Quantization):
+
 compresses vectors into smaller representations to reduce memory requirements and speed up distance calculations.
 
 
 pratical python implementation:
+
 lets uses FAISS(facebook ai similarity search),a popular library for vector similarity search
 
 pip install faiss-cpu numpy
 
 '''
 
- import numpy as np 
- import faiss
+	 import numpy as np 
+	 import faiss
 
-vectors = np.array([[0.3,0.5,0.7],[0.9,0.1,0.2],[0.2,0.6,0.9],[0.1,0.4,0.8],[0.8,0.7,0.1]],dtype="float32")
+	vectors = np.array([[0.3,0.5,0.7],[0.9,0.1,0.2],[0.2,0.6,0.9],[0.1,0.4,0.8],[0.8,0.7,0.1]],dtype="float32")
 
- #create exact L2 indexing
- index= faiss.IndexFlatL2(3)
+	 #create exact L2 indexing
+	 index= faiss.IndexFlatL2(3)
  
- #store vectors
-index.add(vectors)
+	 #store vectors
+	index.add(vectors)
   
- #query vector
- query=np.array([[0.2,0.5,0.8]],dtype="float32")
- #find 2 nearest vectors
- distances,indices = index.search(query,2)
-  print(indices)
- print(distanes)
+	 #query vector
+	 query=np.array([[0.2,0.5,0.8]],dtype="float32")
+	 #find 2 nearest vectors
+	 distances,indices = index.search(query,2)
+	  print(indices)
+	 print(distanes)
 
 '''
 this example uses the nearest-neighbour search, not ANN.
 
 to use an Approximate index, we can use HNSW '''
 
- index= faiss.IndexHNSWFlat(3,32)
- index.add(vectors)
- distances,indices = index.search(query,2)
- print(indices)
- print(distances)
+ 	index= faiss.IndexHNSWFlat(3,32)
+ 	index.add(vectors)
+ 	distances,indices = index.search(query,2)
+ 	print(indices)
+ 	print(distances)
 
 ''''
 Here 
 
 3 = vector dimensions.
+
 32= HNSW graph connectivity parameter(M)
+
 add()= inserts vectors into the index.
+
 search() = retrives nearest candidates
 
 for a tiny dataset, HNSW is unnecessary, its benfits become relevant with larger datasets. '''
 
 '''
 #s6. HOW ANN fits into RAG
+
 this is where the concept becomes especially important for agentic AI.
 
 typical RAG workflow:
+
 1, split documents into chunks.
+
 2,convert chunks into embedding vectors.
+
 3, store embeddings in a vector database.
+
 4,convert the user's question into an embedding.
+
 5, use ANN to retrive relevant vectors.
+
 6, retrive their original text.
+
 7, pass the text to an LLM.
+
 8, generate the final answer
 
 ANN makes step 5 efficient.
@@ -447,15 +479,15 @@ ANN makes step 5 efficient.
 	FAISS                                                           Library for efficient vector search '''
 
 
-6. HNSW (hierarical navigable small world)
+# 6. HNSW (hierarical navigable small world)
 
-1, how HNSW organizes vectors into a graph.
-2, why it uses multiple hierarchical layers.
-3, how searching works step by step.
-4, what M,edConstruction. and efSearch mean.
-5, how to implement HNSW using FAISS in python.
+    1, how HNSW organizes vectors into a graph.
+    2, why it uses multiple hierarchical layers.
+    3, how searching works step by step.
+    4, what M,edConstruction. and efSearch mean.
+    5, how to implement HNSW using FAISS in python.
 
-1. understanding the problem
+# 1. understanding the problem
     imagine you have 1 million embedding vectors.each vector represents a document
     doc1=  [0.12,0.45,0.89]
     doc2 = [0.32,0.51,0.76]
@@ -466,7 +498,7 @@ A user submits a query and you convert it into embedding query=[0.14,0.46,0.87]
 we need to find he closest document vectors.
 checking 1 million vectors is expensive. HNSW solves this by connecting vectors into a navigable graph.
 
-2. what is a graph in HNSW
+# 2. what is a graph in HNSW
    a graph consist of:
        .Nodes: individual vectors.
        .Edges: connections between vectors.
@@ -481,9 +513,10 @@ searching through it could still be expensive.
 That's why HNSW introduces hierarchical layes.
 
 
-3. Why does HNSW use multiple layers ?
+# 3. Why does HNSW use multiple layers ?
    think of google maps. if you want to travel from Hyderabad to Delhi, you don't navigate through every small street in india.
    instead:
+   
        . first, you use major highways.
        . Then, you move to regional roads.
        . Finally, you navigate through local streets.
@@ -502,61 +535,83 @@ That's why HNSW introduces hierarchical layes.
    Layer 0 contains the complete dataset. upper layers contain progressively smaller subsets.
    the hierarchy allows us to navigate quickly toward the relevant region.
 
-4. how HNSW search actually works
+# 4. how HNSW search actually works
+
    let's walk through a example. suppose we have he following graph: our query vector is Q.
    the search happens in three stages.
 
    Stage 1- start at the top layer
+   
    HNSW selects an entry point. it calculates the distance between the query and the current node's neighbors.
+   
    it moves to a neighbor if that neighbor is closer to the query. this is called Greedy Search.
 
    Stage 2 - Move down the hierarchy
-    once it cannot find a closer neighbor at the current layer, it moves to the next lower layer.
+   
+   once it cannot find a closer neighbor at the current layer, it moves to the next lower layer.
+   
    it carries the current best node as its starting point. it repeats the process.
 
    Stage 3 - Search Layer 0
+   
    At the bottom layer, it performs a more detailed search, considering multiple candidate nodes.
+   
    finally, it returns the closest candidates found.
    
    The important insight:
-    instead of searching every vector, HNSW uses the graph to navigate toward promising regions.
+   
+instead of searching every vector, HNSW uses the graph to navigate toward promising regions.
 
-5. Understanding HNSW parameters
+# 5. Understanding HNSW parameters
+
    this is particularly important when configuring vector databases. there are three parameters you should understand.
 
    A. M - Number of connections
+   
    M controls the approximate maximum number of connections maintained per node.
+   
    for example:
-       index = faiss.IndexHNSWFlat(384,32)
+   
+index = faiss.IndexHNSWFlat(384,32)
+
    here:
-       . 384 = embedding dimensions.
-       . 32 = M, graph connectivity parameter.
+   
+. 384 = embedding dimensions.
+       
+. 32 = M, graph connectivity parameter.
+
    what happens when M changes ?
 
-   M value                     Effect
-   8                            Fewer connections, lower memory
-   16                           Moderate connectivity
-   32                           Higher connectivity, more memory
-   64                           Even higher connectivity and memory
+       M value                     Effect
+       8                            Fewer connections, lower memory
+       16                           Moderate connectivity
+       32                           Higher connectivity, more memory
+       64                           Even higher connectivity and memory
 
    Increasing M can improve graph connectivity and recall, but increases memory consumption and construction cost.
 
 B. efConstruction - index construction quality
-    this parameter controls how many candidate neighbors are considered when building the graph.
+
+this parameter controls how many candidate neighbors are considered when building the graph.
     
-    example: index.hnsw.efConstruction=200
+example: index.hnsw.efConstruction=200
+
 think of it this way:
-    when inserting a new vector, HNSW needs to identify good neighboring vectors.
+
+when inserting a new vector, HNSW needs to identify good neighboring vectors.
 
 A higher efConstruction generally means:
+
     . More candidates are examined.
     . Better graph construction opportunities.
     . Higher indexing time.
     . Potentially better search recall.
 
 C. efSearch - Search quality
-    this controls the candidate search list during querying.
-    example: index.hnsw.efSearch = 100
+
+this controls the candidate search list during querying.
+
+example: index.hnsw.efSearch = 100
     
 efSearch                        Typical behavior
     10                          Faster,potentially lower recall
@@ -576,37 +631,39 @@ these parameters are not accuracy percentages or fixed numbers of final results.
 
    Now create an HNSW index:
 
-   import numpy as np
-   import faiss
+       import numpy as np
+       import faiss
 
-   #configuration
-   dimension = 384
-   num_vectors = 10000
+       #configuration
+       dimension = 384
+       num_vectors = 10000
 
-   #Generate sample embedding vectors
-   vectors = np.random.random((num_vectors,dimension)).astype("float32")
+       #Generate sample embedding vectors
+       vectors = np.random.random((num_vectors,dimension)).astype("float32")
 
-   #create HNSW index
-   index = faiss.IndexHNSWFlat(dimension,32,faiss.METRIC_L2)
+       #create HNSW index
+       index = faiss.IndexHNSWFlat(dimension,32,faiss.METRIC_L2)
 
-   #configure graph construction
-   index.hnsw.efConstruction = 200
+       #configure graph construction
+       index.hnsw.efConstruction = 200
 
-   #Add vectors
-   index.add(vectors)
+       #Add vectors
+       index.add(vectors)
 
-   #configure search
-   index.hnsw.efSearch = 100
+       #configure search
+       index.hnsw.efSearch = 100
 
-   #Generate query vector
-   query = np.random.random((1,dimension)).astype("float32")
+       #Generate query vector
+       query = np.random.random((1,dimension)).astype("float32")
     
-    #Find 5 nearest neighbors
+        #Find 5 nearest neighbors
+    
        distances,indices = index.search(query,5)
-   print("Nearest vectors IDs:",indices)
-   print("Distances:",disances)
+       print("Nearest vectors IDs:",indices)
+       print("Distances:",disances)
 
 Here is what happens:
+
     1. we generate 10,000 vectors.
     2. we create an HNSW graph with connectivity parameter 32.
     3. we build the graph by inserting vectors.
@@ -617,15 +674,23 @@ Note: this is a synthetic demonstration, not a benchmark. for a fair speed compa
 
 
 7. How do we measure ANN quality?
+   
    there is one important concept: Recall@K.
+   
    suppose exact search returns these five nearest neighbors. exact={1,2,3,4,5}
 
-   ANN returns: approx={1,2,3,6,7
+   ANN returns: approx={1,2,3,6,7}
+   
 These results overlap. therefore:
-    Recall@5 = 3/5 = 0.6
-       Recall@5 = 60%
+
+Recall@5 = 3/5 = 0.6
+
+Recall@5 = 60%
+
    this means ANN retrieved 60% of the true top-five neighbors.
+   
 the objective is to achieve high recall while maintaining low search latency.
+
 in real systems, we benchmark different efSearch values to find a suitable trade-off.
 
 
