@@ -270,7 +270,7 @@ for score,res in zip(similar,documents):
 
 
 '''
-Approximate Nearest Neighbour(ANN)
+#Approximate Nearest Neighbour(ANN)
 
 most important topic in Vector DataBases,semantic search,RAG, and agentic AI.
 
@@ -301,7 +301,7 @@ Doc D                                                    [0.1,0.4,0.8]
 WE WANT TO FIND WHICH Document  vector is closest to the query vector.
 
 
-2. Exact Nearest Neighbor(ENN)
+#2. Exact Nearest Neighbor(ENN)
 
 the simple approach is to calculate the distance between the query vector and every vector in the database.
 
@@ -350,13 +350,13 @@ ANN does not mean randomly selecting vectors.it uses indexing structures and sea
 Three popular ANN algorithms:
 these are particularly important for AI engineering.
 
-1. HNSW(Hierarchical Navigabe small world):
+#1. HNSW(Hierarchical Navigabe small world):
 creates multiple layers of interconnected vector nodes.search starts at a higher layer and navigates toward nearby vectors.
 
-2. IVF(inverted File Index):
+#2. IVF(inverted File Index):
 Groups vectors into clusters using techniques such as k-means. search focuses on the most relevant clusters.
 
-3. PQ(product Quantization)
+#3. PQ(product Quantization)
 compresses vectors into smaller representations to reduce memory requirements and speed up distance calculations.
 
 
@@ -367,33 +367,34 @@ pip install faiss-cpu numpy
 
 '''
 
-# import numpy as np 
-# import faiss
+ import numpy as np 
+ import faiss
 
-# vectors = np.array([[0.3,0.5,0.7],[0.9,0.1,0.2],[0.2,0.6,0.9],[0.1,0.4,0.8],[0.8,0.7,0.1]],dtype="float32")
+vectors = np.array([[0.3,0.5,0.7],[0.9,0.1,0.2],[0.2,0.6,0.9],[0.1,0.4,0.8],[0.8,0.7,0.1]],dtype="float32")
 
-# #create exact L2 indexing
-# index= faiss.IndexFlatL2(3)
-# #store vectors
-# index.add(vectors)
-
-# #query vector
-# query=np.array([[0.2,0.5,0.8]],dtype="float32")
-# #find 2 nearest vectors
-# distances,indices = index.search(query,2)
-# print(indices)
-# print(distanes)
+ #create exact L2 indexing
+ index= faiss.IndexFlatL2(3)
+ 
+ #store vectors
+index.add(vectors)
+  
+ #query vector
+ query=np.array([[0.2,0.5,0.8]],dtype="float32")
+ #find 2 nearest vectors
+ distances,indices = index.search(query,2)
+  print(indices)
+ print(distanes)
 
 '''
 this example uses the nearest-neighbour search, not ANN.
 
 to use an Approximate index, we can use HNSW '''
 
-# index= faiss.IndexHNSWFlat(3,32)
-# index.add(vectors)
-# distances,indices = index.search(query,2)
-# print(indices)
-# print(distances)
+ index= faiss.IndexHNSWFlat(3,32)
+ index.add(vectors)
+ distances,indices = index.search(query,2)
+ print(indices)
+ print(distances)
 
 ''''
 Here 
@@ -406,7 +407,7 @@ search() = retrives nearest candidates
 for a tiny dataset, HNSW is unnecessary, its benfits become relevant with larger datasets. '''
 
 '''
-6. HOW ANN fits into RAG
+#s6. HOW ANN fits into RAG
 this is where the concept becomes especially important for agentic AI.
 
 typical RAG workflow:
@@ -422,27 +423,28 @@ typical RAG workflow:
 ANN makes step 5 efficient.
 
 
-important terminology
 
-term                                                                meaning
+	important terminology
 
-Embedding                                                       numerical representation of data
+	term                                                                meaning
 
-vector                                                          array of numerical values
+	Embedding                                                       numerical representation of data
 
-similarity                                                      how closely two vectors match    
+	vector                                                          array of numerical values
 
-distance geometric                                              Mathematical measurement of vector distance
+	similarity                                                      how closely two vectors match    
 
-index                                                           structure that accelerates searching
+	distance geometric                                              Mathematical measurement of vector distance
 
-Recall@K                                                        how many true top-k neighbors were retrived
+	index                                                           structure that accelerates searching
 
-Latency                                                         Time taken to complete a search
+	Recall@K                                                        how many true top-k neighbors were retrived
 
-HNSW                                                            Graph-based ANN algorithm
+	Latency                                                         Time taken to complete a search
 
-FAISS                                                           Library for efficient vector search '''
+	HNSW                                                            Graph-based ANN algorithm
+
+	FAISS                                                           Library for efficient vector search '''
 
 
 6. HNSW (hierarical navigable small world)
