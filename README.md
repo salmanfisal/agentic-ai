@@ -331,15 +331,17 @@ to find highly similar vectors
 
 the important Difference:
 
-Exact NN                                                        Approximate NN
 
-checks every vector                                             searches selected candidates
 
-guarantee exact nearest results                                 may return an approximae result
+	Exact NN                                                        Approximate NN
 
-computationally expensive a scale                               usually much faster
+	checks every vector                                             searches selected candidates
 
-100% recall for exact search                                    Recall can be tuned
+	guarantee exact nearest results                                 may return an approximae result
+
+	computationally expensive a scale                               usually much faster
+
+	100% recall for exact search                                    Recall can be tuned
 
 
 ANN does not mean randomly selecting vectors.it uses indexing structures and search algorithms to efficiently navigate the vector space.
