@@ -366,7 +366,7 @@ ANN does not mean randomly selecting vectors.it uses indexing structures and sea
 Three popular ANN algorithms:
 these are particularly important for AI engineering.
 
-# 1. HNSW(Hierarchical Navigabe small world):
+# 1. HNSW(Hierarchical Navigable small world):
 
 creates multiple layers of interconnected vector nodes.search starts at a higher layer and navigates toward nearby vectors.
 
@@ -523,16 +523,18 @@ That's why HNSW introduces hierarchical layes.
    
    HNSW uses vectors into multiple layers.it organizes vectors into multiple layers.
 
-   Layer                        purpose                            Number of nodes
+   	Layer                        purpose                            Number of nodes
 
-   Layer 2                    long-distance navigation                very few
+  	 Layer 2                    long-distance navigation                very few
 
-   Layer 1                    Intermediate navigation                  More
+  	 Layer 1                    Intermediate navigation                  More
 
-   Layer 0                    Detailed local search                    All vectors
+   	Layer 0                    Detailed local search                    All vectors
 
    important: Every node in an upper layer also exists in the layers below it.
+   
    Layer 0 contains the complete dataset. upper layers contain progressively smaller subsets.
+   
    the hierarchy allows us to navigate quickly toward the relevant region.
 
 # 4. how HNSW search actually works
