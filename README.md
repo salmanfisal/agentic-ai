@@ -1,32 +1,12 @@
 # Agentic AI Engineering Handbook
 
-Imagine someone opens your Angular app and asks, **“Should I follow up on ticket T-17?”** The ticket database knows how long it has waited. A policy document says when to follow up. A language model can explain the answer once your program gathers both pieces of evidence. This course teaches you to build the program that connects them.
+Build a Python assistant that can look up a ticket, find the policy that applies, and explain its answer with evidence. Start with one function and finish with a tested agent you can run from an application.
 
-Start with variables, lists, and functions. Familiarity with JavaScript helps. Use Python 3.11+ for the examples, including the asynchronous lessons. You can run the first agent offline with the Python standard library.
+**[Start with Python](#stage-1)**　·　[Trace a complete request](#ticket-case)　·　[Build the agent](#workshop)　·　[Portfolio projects](#projects)
 
-**How to study** · Read one lesson in order, trace its worked example on paper, then build its exercise from a blank file. Test an edge case and explain one design choice aloud. Open the deeper material when you want another scenario or a check on your reasoning.
+## Your first tool
 
-## Reading map
-
-| Stage | What you will learn | Lessons |
-| --- | --- | ---: |
-| [1. Python Engineering](#stage-1) | Get comfortable writing the Python that powers data pipelines, tools, and agents. | 4 |
-| [2. Mathematics for AI](#stage-2) | Build the mathematical intuition you’ll apply to vectors, learning, and model evaluation. | 3 |
-| [3. Mathematics & AI/ML Foundations](#stage-3) | Connect the math behind embeddings and retrieval to practical machine learning. | 15 |
-| [4. Deep Learning & PyTorch](#stage-4) | Train, debug, and evaluate neural networks with reproducible experiments. | 3 |
-| [5. LLM Engineering](#stage-5) | Turn language models into reliable application components. | 3 |
-| [6. Fine-tuning & Model Optimization](#stage-6) | Decide when adapting model weights makes sense and measure the result. | 3 |
-| [7. RAG & Knowledge Engineering](#stage-7) | Build document retrieval that can be inspected, tuned, and evaluated. | 3 |
-| [8. Agentic AI Fundamentals](#stage-8) | Build a bounded agent loop with clear tools, state, and stopping rules. | 3 |
-| [9. Agent Frameworks & Orchestration](#stage-9) | Represent agent behavior as explicit nodes and edges that can be debugged. | 3 |
-| [10. Advanced Agentic Systems](#stage-10) | Compose specialized steps and measure which complexity pays off. | 3 |
-| [11. AI Backend Engineering](#stage-11) | Serve agent capabilities behind APIs that support persistent sessions and streaming. | 3 |
-| [12. Production AI Engineering](#stage-12) | Deploy and operate AI features under measurable quality and reliability targets. | 3 |
-| [13. Portfolio & Career Preparation](#stage-13) | Package finished projects into demos you can explain and defend. | 3 |
-
-**For hands-on work** · [Follow one request](#ticket-case) · [Build a support agent](#workshop) · [Portfolio projects](#projects)
-
-**Your first five minutes** · A tool is a function your program can call. A model can request that function. Your application checks the request, runs it, and passes the result back. An agent loop repeats that exchange until it can answer or reaches a limit.
+A customer asks, **“What happened to ticket T-17?”** The answer lives in the ticket system. Give your program one small function that can retrieve it.
 
 ```python
 tickets = {"T-17": "waiting for review"}
@@ -38,26 +18,50 @@ assert lookup_ticket("T-17") == "waiting for review"
 assert lookup_ticket("T-99") == "unknown ticket"
 ```
 
-You now have the first tool. Read Stage 1 to turn it into a reliable Python component. Later, you will give a model permission to request it.
+Calling `lookup_ticket("T-17")` gives the program a fact it can pass back to the model. In the workshop, the model chooses when to request this lookup. Your code checks the request and decides whether to execute it.
+
+> **Getting started**  
+> Use Python 3.11 or later. If you know JavaScript variables, lists, and functions, you have enough background for the first lesson. The introductory agent runs offline.
+
+<a id="reading-map"></a>
+
+## Choose a chapter
+
+**Foundations** — Learn to represent data, compare vectors, and train a small model.
+
+[1. Python Engineering](#stage-1) · [2. Mathematics for AI](#stage-2) · [3. Mathematics & AI/ML Foundations](#stage-3) · [4. Deep Learning & PyTorch](#stage-4)
+
+**Language models and retrieval** — Give a model instructions, tools, and documents it can use as evidence.
+
+[5. LLM Engineering](#stage-5) · [6. Fine-tuning & Model Optimization](#stage-6) · [7. RAG & Knowledge Engineering](#stage-7)
+
+**Agent design** — Build the decision loop, handle failures, and test the choices the agent makes.
+
+[8. Agentic AI Fundamentals](#stage-8) · [9. Agent Frameworks & Orchestration](#stage-9) · [10. Advanced Agentic Systems](#stage-10)
+
+**Shipping an agent** — Connect a frontend, measure real runs, and present the project.
+
+[11. AI Backend Engineering](#stage-11) · [12. Production AI Engineering](#stage-12) · [13. Portfolio & Career Preparation](#stage-13)
+
+## Lessons
+
+Open a lesson by its title. Read the explanation, work the example, then try the exercise before revealing its answer.
 
 <a id="stage-1"></a>
 
-## 1. Python Engineering
+### 1. Python Engineering
 
 Get comfortable writing the Python that powers data pipelines, tools, and agents.
 
-- [1.1 Python for JavaScript developers](#s1-l1)
-- [1.2 Iteration and resource management](#s1-l2)
-- [1.3 Typed, testable Python](#s1-l3)
-- [1.4 Async programming](#s1-l4)
-
 <a id="s1-l1"></a>
 
-### 1.1 · Python for JavaScript developers
+<details>
+<summary><strong>1.1 · Python for JavaScript developers</strong></summary>
 
 Begin at the point where a tool sends data back to your app. One event records one thing that happened, such as a ticket lookup finishing. A list holds the events in order; a dictionary holds the fields of one event, such as its ID. We will turn a list of events into rows for an Angular screen.
 
-**Work through this question.** Your Angular screen shows a tool run twice after a retry. The server sent the event IDs [7, 7, 9]. How would you keep the original log while building a clean list for the screen?
+> **Scenario**  
+> Your Angular screen shows a tool run twice after a retry. The server sent the event IDs [7, 7, 9]. How would you keep the original log while building a clean list for the screen?
 
 **Choose what each collection remembers.** Keep [7, 7, 9] in a list because the order of events tells a story. Keep a set called seen for membership checks and a second list called clean for the display order. Read 7, add it to both. Read the next 7, find it in seen, skip it. Read 9, add it to both. Now clean is [7, 9]. A dictionary could hold a different answer, the count for each ID, giving {7: 2, 9: 1}.
 
@@ -69,15 +73,15 @@ Begin at the point where a tool sends data back to your app. One event records o
 
 One agent run needs two versions of the same story. The ordered history preserves every retry for debugging. The deduplicated display stays readable. Choosing the data structure and choosing which objects to copy are decisions about those two promises.
 
-**Worked example · Trace a nested copy**
+#### Worked example · Trace a nested copy
 
 1. Start with event = {'tags': ['search']}. Assign draft = event.copy(). The dictionaries are distinct, but both 'tags' entries refer to one list.
 2. Run draft['tags'].append('review'). Looking up event['tags'] now returns ['search', 'review'] because append changed the shared list.
 3. To give the draft its own list, start from the original input and use draft = {**event, 'tags': list(event['tags'])}. Appending to this list leaves the original tags intact.
 
-**Where this comes up.** A tool inspector displays original request metadata beside the user's edits. Copy the nested fields the editor can modify so a screen refresh still shows the input that actually ran.
+**In practice.** A tool inspector displays original request metadata beside the user's edits. Copy the nested fields the editor can modify so a screen refresh still shows the input that actually ran.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Why does editing a copy sometimes change the original?**
 
@@ -101,7 +105,7 @@ Draw the containers and the references between them before assuming a copy is in
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Group and deduplicate a list of tool events using Python collections.
 
@@ -117,13 +121,17 @@ It would collapse legitimate separate calls. Use an event or operation identity 
 
 [Further reading · The Python Tutorial](https://docs.python.org/3/tutorial/)
 
+</details>
+
 <a id="s1-l2"></a>
 
-### 1.2 · Iteration and resource management
+<details>
+<summary><strong>1.2 · Iteration and resource management</strong></summary>
 
 A Python list keeps its items ready in memory. A file of agent events may be too large to load that way. Iteration means asking for the next item when you need it. Resource management means releasing the file when you finish reading.
 
-**Work through this question.** A trace file contains a million tool calls. You only need the first two failed calls. Would you wait for Python to load and filter the whole file before showing the first result?
+> **Scenario**  
+> A trace file contains a million tool calls. You only need the first two failed calls. Would you wait for Python to load and filter the whole file before showing the first result?
 
 **Follow one line at a time.** Imagine four lines with statuses ok, fail, ok, fail. A generator loops over the file and yields a parsed record only on fail. The first next() reads lines one and two, returns the second record, then pauses. The next call resumes at line three and returns the fourth. Pausing the function preserves its local position.
 
@@ -133,15 +141,15 @@ A Python list keeps its items ready in memory. A file of agent events may be too
 
 An iterator remembers where reading stopped. A generator expresses that pause in Python. The context manager controls the lifetime of the file. Together they let an agent inspect the start of a huge trace and close the file as soon as it has the evidence it needs.
 
-**Worked example · Follow a generator through two reads**
+#### Worked example · Follow a generator through two reads
 
 1. Inside with open(path) as f, create lines = (line.strip() for line in f). Constructing this expression has yet to consume a line.
 2. If the file contains A, B, C on separate lines, next(lines) returns 'A', then next(lines) returns 'B'. Calling list(lines) now returns ['C'].
 3. A second list(lines) returns []. To read events again, reopen or rewind the file and create a new iterator. Consume it before exiting the with block.
 
-**Where this comes up.** For an agent run with a long JSON Lines trace, stream records into counters. Keeping only counts and the current record bounds memory when each record is small, even as the trace grows.
+**In practice.** For an agent run with a long JSON Lines trace, stream records into counters. Keeping only counts and the current record bounds memory when each record is small, even as the trace grows.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How can a program read a large file one event at a time?**
 
@@ -165,7 +173,7 @@ A generator is a one-pass source. Keep the underlying resource open for the dura
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Stream JSON Lines with a generator and time it with a decorator.
 
@@ -181,13 +189,17 @@ The consumer waits while the generator scans to that line. Streaming keeps memor
 
 [Further reading · The Python Tutorial](https://docs.python.org/3/tutorial/)
 
+</details>
+
 <a id="s1-l3"></a>
 
-### 1.3 · Typed, testable Python
+<details>
+<summary><strong>1.3 · Typed, testable Python</strong></summary>
 
 You can now store and read a tool request. Before running it, decide which inputs count as valid. A type describes a value your code expects; a test checks what the code actually does with a particular input.
 
-**Work through this question.** Your search tool accepts a limit from 1 to 50. A model sends {'limit': -4}. The JSON is readable. What piece of your system knows that this request makes no sense?
+> **Scenario**  
+> Your search tool accepts a limit from 1 to 50. A model sends {'limit': -4}. The JSON is readable. What piece of your system knows that this request makes no sense?
 
 **Write down the promise.** An annotation such as limit: int helps a developer or type checker see the intended type. Python can still receive −4, which even has the correct type. The promise has two parts: an integer must arrive and its value must lie in an allowed range. A dataclass can carry the accepted configuration after checking it.
 
@@ -197,15 +209,15 @@ You can now store and read a tool request. Before running it, decide which input
 
 The schema describes a legal tool request, validation protects the actual operation, and the tests show the boundary works. Store the dependency versions with the project so another developer can reproduce the same validation behavior in a clean environment.
 
-**Worked example · Specify a result limit**
+#### Worked example · Specify a result limit
 
 1. Write the rule first. A search limit is a whole number between 1 and 50 inclusive. Decide whether a string such as '3' may be converted.
 2. For a strict Python check, type(limit) is int accepts 3 and rejects True. Check the inclusive range next. Reject 0 and 51 before querying storage.
 3. Test 1, 50, 0, 51, True and '3'. Assert the accepted values pass through and the rejected values never reach the search function.
 
-**Where this comes up.** A search agent generates JSON arguments from a user request. A strict limit prevents an accidental request for thousands of results while the validation error gives the agent a chance to correct the call.
+**In practice.** A search agent generates JSON arguments from a user request. A strict limit prevents an accidental request for thousands of results while the validation error gives the agent a chance to correct the call.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What makes a Python function a dependable tool boundary?**
 
@@ -229,7 +241,7 @@ Define types, boundaries and failure behavior together. Reproduce the same check
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Build and test a typed function that validates tool arguments.
 
@@ -245,13 +257,17 @@ The request already passed the input checks. Report a service timeout separately
 
 [Further reading · The Python Tutorial](https://docs.python.org/3/tutorial/)
 
+</details>
+
 <a id="s1-l4"></a>
 
-### 1.4 · Async programming
+<details>
+<summary><strong>1.4 · Async programming</strong></summary>
 
 A function that calls another service spends time waiting for a response. Async programming lets other work proceed during that wait. Start with two independent lookups and follow which one can run while the other waits.
 
-**Work through this question.** A support assistant needs a ticket and its release notes. The ticket service takes two seconds and the notes service takes three. Neither request needs the other's answer. How long should the user wait?
+> **Scenario**  
+> A support assistant needs a ticket and its release notes. The ticket service takes two seconds and the notes service takes three. Neither request needs the other's answer. How long should the user wait?
 
 **Draw two waiting periods.** If you await the ticket call before starting the notes call, the waits cover seconds 0–2 and 2–5. Start both at second zero and the waits overlap. Under these ideal timings both results are available at second three. The event loop can let another task run whenever the current coroutine yields while waiting for I/O.
 
@@ -261,15 +277,15 @@ A function that calls another service spends time waiting for a response. Async 
 
 Concurrency follows the information dependencies. Independent tool requests may overlap. A response that depends on both still waits for the slower one or an explicit fallback. Measuring the wait and labeling any missing evidence keeps the answer honest.
 
-**Worked example · Sketch a two-slot timeline**
+#### Worked example · Sketch a two-slot timeline
 
 1. Assume three independent requests A, B and C each spend 100 ms waiting. Run them in order and the idealized wall time is 300 ms.
 2. With two slots, schedule A and B at time zero. Around 100 ms one slot frees and C starts. All three finish around 200 ms, excluding scheduling overhead.
 3. If C stalls, a per-call timeout inside its slot lets the task release resources. Decide whether one missing result makes the whole answer unusable.
 
-**Where this comes up.** An assistant loads a ticket, its public documentation and incident history. Fetch independent inputs together. Fetch a follow-up that needs the ticket's ID only after that ID arrives.
+**In practice.** An assistant loads a ticket, its public documentation and incident history. Fetch independent inputs together. Fetch a follow-up that needs the ticket's ID only after that ID arrives.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What is Python doing while a tool waits for a response?**
 
@@ -293,7 +309,7 @@ Map dependencies and deadlines before choosing how many requests to run concurre
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Fetch three independent inputs concurrently with a timeout and log the outcomes.
 
@@ -309,25 +325,25 @@ First fetch the ticket and extract its release ID. That dependency puts the two 
 
 [Further reading · The Python Tutorial](https://docs.python.org/3/tutorial/)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-2"></a>
 
-## 2. Mathematics for AI
+### 2. Mathematics for AI
 
 Build the mathematical intuition you’ll apply to vectors, learning, and model evaluation.
 
-- [2.1 Functions and logarithms](#s2-l1)
-- [2.2 Derivatives and gradients](#s2-l2)
-- [2.3 Probability and uncertainty](#s2-l3)
-
 <a id="s2-l1"></a>
 
-### 2.1 · Functions and logarithms
+<details>
+<summary><strong>2.1 · Functions and logarithms</strong></summary>
 
 In programming, a function receives an input and returns a result. In mathematics we focus on the relationship between those values. Studying that relationship helps us understand the scores, costs and probabilities an AI system produces.
 
-**Work through this question.** Imagine a model choosing between two response tokens. It assigns the first answer-token a probability of 0.5 and, after that choice, the next a probability of 0.25. How would you score that exact two-token sequence?
+> **Scenario**  
+> Imagine a model choosing between two response tokens. It assigns the first answer-token a probability of 0.5 and, after that choice, the next a probability of 0.25. How would you score that exact two-token sequence?
 
 **Multiply along one path.** Out of 100 imagined runs, about 50 take the first choice. About a quarter of those take the second. The path probability is 0.5 × 0.25 = 0.125. Multiplying works because the second probability already describes the choice after the first token. You have just used a function that maps two conditional probabilities to one sequence score.
 
@@ -337,15 +353,15 @@ In programming, a function receives an input and returns a result. In mathematic
 
 The language model produces a probability at each step. A product describes one full path. A logarithm lets you accumulate that path score by addition while preserving the ordering of positive probabilities. You can compare alternatives, but a longer path also introduces more factors, so define what length comparison your application needs.
 
-**Worked example · Compare two short sequences**
+#### Worked example · Compare two short sequences
 
 1. Assume a model gives the first sequence successive conditional token probabilities of 1/2 and 1/4. Multiplying gives 1/8.
 2. Their base-two log scores are −1 and −2. Adding gives −3, and raising 2 to −3 recovers 1/8.
 3. A second sequence with probabilities 1/2 and 1/2 has total log score −2. It outranks −3. A zero probability has no finite logarithm.
 
-**Where this comes up.** A text generator can accumulate log probabilities while extending candidate sequences. Longer sequences accumulate additional nonpositive terms, so comparisons across different lengths need an explicit scoring choice.
+**In practice.** A text generator can accumulate log probabilities while extending candidate sequences. Longer sequences accumulate additional nonpositive terms, so comparisons across different lengths need an explicit scoring choice.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Why do tiny probabilities often appear as log scores?**
 
@@ -365,7 +381,7 @@ Read a log score as the exponent needed to reconstruct the original positive val
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Compare linear and logarithmic changes by plotting both.
 
@@ -381,13 +397,17 @@ The path with −2 has probability 1/4. The path with −4 has probability 1/16.
 
 [Further reading · Dive into Deep Learning · Mathematical preliminaries](https://d2l.ai/chapter_preliminaries/index.html)
 
+</details>
+
 <a id="s2-l2"></a>
 
-### 2.2 · Derivatives and gradients
+<details>
+<summary><strong>2.2 · Derivatives and gradients</strong></summary>
 
 A derivative measures how sensitive an output is to a tiny change in an input. For a constant such as f(x) = 50, changing x never changes the output, so the derivative is zero. With that starting point, we can study functions whose slopes do change.
 
-**Work through this question.** A toy model predicts search time as w × pages + b. For a two-page search the measured time is 5 milliseconds. Starting at w = 1 and b = 0, which small edit would reduce the model's error?
+> **Scenario**  
+> A toy model predicts search time as w × pages + b. For a two-page search the measured time is 5 milliseconds. Starting at w = 1 and b = 0, which small edit would reduce the model's error?
 
 **Measure a change with the other knob held still.** The prediction is 2, giving an error of 2 − 5 = −3. Square the error to get a loss of 9. Increase w to 1.01 while keeping b = 0. The prediction becomes 2.02 and the loss is 2.98² = 8.8804. Over this small interval, loss changes by −0.1196 for a 0.01 change in w, a slope of −11.96.
 
@@ -397,15 +417,15 @@ A derivative measures how sensitive an output is to a tiny change in an input. F
 
 The input produces a prediction. Comparing that prediction with an observed target produces a loss. The chain rule traces how a tiny parameter change reaches that loss. Gradient descent uses that information to choose the next parameter values. This toy update has the same structure as a weight update in a much larger model.
 
-**Worked example · Check a slope with two measurements**
+#### Worked example · Check a slope with two measurements
 
 1. Let loss L(w) = (2w − 3)². At w = 1 the inner value is −1. The outer square has slope 2 × (−1), while the inner expression has slope 2.
 2. Multiply the slopes to get −4. A small increase in w should lower the loss near this point.
 3. At w = 1.01 the loss is 0.9604, down from 1. The measured slope is (0.9604 − 1)/0.01 = −3.96, close to the derivative.
 
-**Where this comes up.** If a model's training loss rises after a small update, estimating the slope for one weight by hand can reveal a sign error in a gradient implementation.
+**In practice.** If a model's training loss rises after a small update, estimating the slope for one weight by hand can reveal a sign error in a gradient implementation.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How can a tiny change tell us which direction reduces an error?**
 
@@ -425,7 +445,7 @@ The sign gives a local direction of change. The magnitude estimates how much the
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Differentiate a quadratic by hand and verify with a finite difference.
 
@@ -441,13 +461,17 @@ For zero pages the prediction equals b. Changing w has no effect on that predict
 
 [Further reading · Dive into Deep Learning · Mathematical preliminaries](https://d2l.ai/chapter_preliminaries/index.html)
 
+</details>
+
 <a id="s2-l3"></a>
 
-### 2.3 · Probability and uncertainty
+<details>
+<summary><strong>2.3 · Probability and uncertainty</strong></summary>
 
 Imagine the same classifier answering many requests. Some are easy and some are difficult. Probability describes how often an outcome is expected under particular conditions. The condition matters: accuracy among all tickets and accuracy among urgent tickets answer different questions.
 
-**Work through this question.** Your agent flags tickets that may need escalation. It catches 9 out of every 10 genuine escalations. If it flags today's ticket, can you confidently say there is a 90% chance the ticket needs escalation?
+> **Scenario**  
+> Your agent flags tickets that may need escalation. It catches 9 out of every 10 genuine escalations. If it flags today's ticket, can you confidently say there is a 90% chance the ticket needs escalation?
 
 **Count the people entering each group.** Imagine 1,000 tickets, of which 10 genuinely need escalation. Your detector flags 9 of those 10. Suppose it also flags 10 of the other 990 tickets. There are now 19 flagged tickets in one pile. Pick one uniformly from that pile. Nine of the nineteen are genuine, so the chance is about 47%.
 
@@ -457,15 +481,15 @@ Imagine the same classifier answering many requests. Some are easy and some are 
 
 An agent that routes work needs the probability relevant to its decision. The detector's catch rate answers a monitoring question. The fraction genuine among flags answers the reviewer's question. Counting real outcomes in the deployment population connects the two.
 
-**Worked example · Count alerts in a batch of 1,000**
+#### Worked example · Count alerts in a batch of 1,000
 
 1. Suppose 10 of 1,000 requests contain an incident. A detector flags 8 of those 10, giving 80% incident detection.
 2. It also flags 22 of the 990 ordinary requests. An analyst sees 30 alerts altogether.
 3. Among the flagged requests, 8/30, about 27%, contain an incident. The remaining 22 alerts still consume review time.
 
-**Where this comes up.** When building a ticket triage agent, estimate how many alerts a reviewer receives at the actual production incident rate. A benchmark containing equal numbers of incidents and normal tickets can give a misleading picture of the queue.
+**In practice.** When building a ticket triage agent, estimate how many alerts a reviewer receives at the actual production incident rate. A benchmark containing equal numbers of incidents and normal tickets can give a misleading picture of the queue.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What does a positive flag tell us when the event is rare?**
 
@@ -485,7 +509,7 @@ Write down the group after the word ‘given’ and count the denominator within
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Update an estimate with Bayes’ rule and explain how the base rate affects it.
 
@@ -501,37 +525,25 @@ There are 99 flags, including 90 genuine cases. The chance is 90/99, about 91%. 
 
 [Further reading · Dive into Deep Learning · Mathematical preliminaries](https://d2l.ai/chapter_preliminaries/index.html)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-3"></a>
 
-## 3. Mathematics & AI/ML Foundations
+### 3. Mathematics & AI/ML Foundations
 
 Connect the math behind embeddings and retrieval to practical machine learning.
 
-- [3.1 Linear Algebra](#s3-l1)
-- [3.2 Vector Fundamentals](#s3-l2)
-- [3.3 Vector Operations](#s3-l3)
-- [3.4 Dot Product](#s3-l4)
-- [3.5 Approximate Nearest Neighbor](#s3-l5)
-- [3.6 Hierarchical Navigable Small World](#s3-l6)
-- [3.7 Inverted File Index](#s3-l7)
-- [3.8 Product Quantization](#s3-l8)
-- [3.9 Matrix Operations](#s3-l9)
-- [3.10 Statistics and Probability for ML](#s3-l10)
-- [3.11 Calculus and Optimization](#s3-l11)
-- [3.12 NumPy and Pandas](#s3-l12)
-- [3.13 Supervised Learning](#s3-l13)
-- [3.14 Unsupervised Learning](#s3-l14)
-- [3.15 Neural Network Foundations](#s3-l15)
-
 <a id="s3-l1"></a>
 
-### 3.1 · Linear Algebra
+<details>
+<summary><strong>3.1 · Linear Algebra</strong></summary>
 
 Start with one ticket. Its waiting time, 3 days, is one number: a scalar. Store two measurements in a fixed order, such as [days waiting, number of replies], and you have a vector. Stack several tickets as rows and you have a matrix. Linear algebra is the mathematics of working with these objects.
 
-**Work through this question.** A search tool has three support articles. For each one, count mentions of two ideas, password and payment. The rows are A [3, 1], B [0, 2], C [1, 1]. Before doing any math, what question does the number 2 answer?
+> **Scenario**  
+> A search tool has three support articles. For each one, count mentions of two ideas, password and payment. The rows are A [3, 1], B [0, 2], C [1, 1]. Before doing any math, what question does the number 2 answer?
 
 **Name the axes before naming the object.** In row B the second slot counts payment mentions. The value 2 is one number, a scalar. Reading the whole row gives [0, 2], two ordered measurements describing one article. That row is a vector. The ordering matters because [2, 0] would describe a different article.
 
@@ -541,15 +553,15 @@ Start with one ticket. Its waiting time, 3 days, is one number: a scalar. Store 
 
 A retrieval pipeline can store one document per row and one measured quantity per column. A scalar reads one cell, a vector carries one article, and a matrix carries the collection. Learned embeddings replace the counts with learned coordinates, while the row-and-column bookkeeping remains.
 
-**Worked example · Read a two-document matrix**
+#### Worked example · Read a two-document matrix
 
 1. Choose the column order ['reset', 'card', 'pin']. The document 'reset pin' has row [1, 0, 1]. The document 'card pin pin' has row [0, 1, 2].
 2. Stack the rows. The shape is (2, 3) because there are two documents and three features. The entry at row 1, column 2 using zero-based indexing equals 2.
 3. In NumPy, X[0] has shape (3,), while X[0:1] has shape (1, 3). The slice retains the document axis for code that expects a batch.
 
-**Where this comes up.** An embedding endpoint may accept a batch even when a user enters a single question. Retaining the batch axis lets one implementation serve both one question and a hundred.
+**In practice.** An embedding endpoint may accept a batch even when a user enters a single question. Retaining the batch axis lets one implementation serve both one question and a hundred.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How does a table of documents become something a model can calculate with?**
 
@@ -569,7 +581,7 @@ Name every axis and check its size before interpreting the values.
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Identify the shape of a dataset, an embedding, and a batch of embeddings.
 
@@ -585,13 +597,17 @@ The second row contains 384 coordinates for the second chunk. X[1:2] selects the
 
 [Further reading · Dive into Deep Learning · Mathematical preliminaries](https://d2l.ai/chapter_preliminaries/index.html)
 
+</details>
+
 <a id="s3-l2"></a>
 
-### 3.2 · Vector Fundamentals
+<details>
+<summary><strong>3.2 · Vector Fundamentals</strong></summary>
 
 The last lesson organized measurements into rows. Zoom in on one row, [3, 4]. As an ordered pair it identifies a point; drawn from the origin it also gives an arrow. Its length and its direction answer different questions. We’ll need that distinction when comparing two items.
 
-**Work through this question.** Two troubleshooting articles mention password resets and billing errors. A has counts [3, 4] and B has [6, 8], ordered as [password, billing]. Are they different because of their subject mix or because one contains more mentions?
+> **Scenario**  
+> Two troubleshooting articles mention password resets and billing errors. A has counts [3, 4] and B has [6, 8], ordered as [password, billing]. Are they different because of their subject mix or because one contains more mentions?
 
 **Imagine walking to the article.** Start at the origin of a sheet of graph paper. For A walk three units to the right along the password axis, then four up the billing axis. Draw an arrow directly from the origin to your destination. Those two coordinates locate the end of one vector. B lands twice as far along the same line because both coordinates doubled.
 
@@ -601,15 +617,15 @@ The last lesson organized measurements into rows. Zoom in on one row, [3, 4]. As
 
 A vector represents an item after you decide what the coordinates mean. The length and direction capture different information. Before using a similarity formula in a search agent, decide which information the representation was designed to preserve.
 
-**Worked example · Compare three support documents**
+#### Worked example · Compare three support documents
 
 1. Use [payment mentions, refund mentions]. Document A is [3, 4]. Its length is √(3² + 4²) = 5.
 2. Document B is [6, 8]. Its length is 10 and the refund-to-payment ratio is still 4/3. A and B point the same way.
 3. Document C is [4, 3]. It has length 5, yet payments now outnumber refunds. Length alone loses that distinction.
 
-**Where this comes up.** A support search feature may want short and long articles on a similar mix of topics to rank together. Choose whether document length should influence relevance before choosing a scoring rule.
+**In practice.** A support search feature may want short and long articles on a similar mix of topics to rank together. Choose whether document length should influence relevance before choosing a scoring rule.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What does it mean for two feature vectors to point in the same direction?**
 
@@ -629,7 +645,7 @@ Equal lengths can hide different feature mixtures. Equal directions can hide dif
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Write a feature vector for three sample items and explain each dimension.
 
@@ -645,13 +661,17 @@ D stays at the origin, with length zero. It provides no direction at all. A sear
 
 [Further reading · Dive into Deep Learning · Mathematical preliminaries](https://d2l.ai/chapter_preliminaries/index.html)
 
+</details>
+
 <a id="s3-l3"></a>
 
-### 3.3 · Vector Operations
+<details>
+<summary><strong>3.3 · Vector Operations</strong></summary>
 
 You already know that [3, 4] has length 5. Multiply both coordinates by 2 and you get [6, 8]: same direction, twice the length. Dividing each coordinate by the original length does the reverse kind of scaling. The result [0.6, 0.8] has length 1. This operation is L2 normalization.
 
-**Work through this question.** Yesterday a support guide had counts [3, 4] for password and billing topics. An editor removes one password mention and adds two billing mentions. What changes when you treat those edits as a vector of their own?
+> **Scenario**  
+> Yesterday a support guide had counts [3, 4] for password and billing topics. An editor removes one password mention and adds two billing mentions. What changes when you treat those edits as a vector of their own?
 
 **Represent a change in the same coordinates.** The edit is [−1, 2]. Add the matching slots: [3 + (−1), 4 + 2] = [2, 6]. To recover what happened, subtract yesterday's vector from today's: [2 − 3, 6 − 4] = [−1, 2]. In NumPy arrays the plus operator adds coordinates. For two ordinary Python lists it concatenates their contents. Convert to arrays or explicitly pair the values.
 
@@ -663,15 +683,15 @@ You already know that [3, 4] has length 5. Multiply both coordinates by 2 and yo
 
 Use addition and subtraction to express updates, weights to change the importance of dimensions, and normalization to preserve a direction at unit length. These decisions prepare the document vectors for a dot product that can compare them with a query.
 
-**Worked example · Normalize a change in activity**
+#### Worked example · Normalize a change in activity
 
 1. Yesterday's activity was [2, 1] and today's is [5, 5], measured in the same two categories. Subtract yesterday from today to get the change [3, 4].
 2. Compute its length as √(9 + 16) = 5. Divide both coordinates by 5 to get [0.6, 0.8]. Its length is √(0.36 + 0.64) = 1.
 3. A second customer changes by [6, 8]. Dividing by 10 produces the same direction. If there is no change, [0, 0] should be recorded or skipped explicitly.
 
-**Where this comes up.** A dashboard groups similar patterns of change across teams of different sizes. Normalizing reveals direction, while keeping the original norm separately preserves the scale of each change.
+**In practice.** A dashboard groups similar patterns of change across teams of different sizes. Normalizing reveals direction, while keeping the original norm separately preserves the scale of each change.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How do we compare directions while removing differences in length?**
 
@@ -715,7 +735,7 @@ For [3, 4], [6, 8], and [9, 12], normalization gives [0.6, 0.8] every time. Cosi
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Implement addition, subtraction, and scalar multiplication.
 - Implement the norm and normalization with a zero-vector check.
@@ -732,13 +752,17 @@ Its Euclidean length is 5/7. Dividing by 7 makes these nonnegative entries sum t
 
 [Further reading · Dive into Deep Learning · Mathematical preliminaries](https://d2l.ai/chapter_preliminaries/index.html)
 
+</details>
+
 <a id="s3-l4"></a>
 
-### 3.4 · Dot Product
+<details>
+<summary><strong>3.4 · Dot Product</strong></summary>
 
 The previous lesson described one vector at a time. A search system has two: a question and a candidate passage. How can it turn those two lists of numbers into one score? The dot product multiplies each pair of matching coordinates and adds the results. We’ll work out what that score keeps, and what normalization can erase.
 
-**Work through this question.** Imagine building search for a support desk. A user cares strongly about password resets and a little about billing. Write those priorities as q = [2, 1]. Article A covers those topics at levels [3, 0], article B at [2, 2]. Which article should the agent read first?
+> **Scenario**  
+> Imagine building search for a support desk. A user cares strongly about password resets and a little about billing. Write those priorities as q = [2, 1]. Article A covers those topics at levels [3, 0], article B at [2, 2]. Which article should the agent read first?
 
 **Turn each matching feature into a vote.** For A, password contributes 2 × 3 = 6 points. Billing contributes 1 × 0 = 0. Total 6. For B the two contributions are 2 × 2 = 4 and 1 × 2 = 2. Total 6 again. The tie is meaningful: B lost two password points and gained two billing points. Pair matching coordinates, multiply each pair, then add the products. That rule is the dot product.
 
@@ -750,15 +774,15 @@ The previous lesson described one vector at a time. A search system has two: a q
 
 If [3, 4], [6, 8], and [9, 12] represent three documents, their lengths are 5, 10, and 15. Divide each vector by its own length and all three become [0.6, 0.8]. Every query therefore gives them identical cosine scores. Search cannot recover a distinction those coordinates discarded. If you need the exact document, use its ID; if you need the most useful one, compare their text or relevant metadata. The question becomes a vector, every document supplies another vector, and one scalar per document lets the retriever sort the candidates. The score depends on the features and the metric. Follow a single score all the way back to the terms that produced it before interpreting a high rank as useful evidence.
 
-**Worked example · Rank the same documents twice**
+#### Worked example · Rank the same documents twice
 
 1. Let query q = [1, 1]. Document A = [2, 2] scores 1×2 + 1×2 = 4. Document B = [5, 0] scores 5. Raw dot product ranks B first.
 2. The lengths are √2 for q, √8 for A and 5 for B. Cosine(q,A) = 4/(√2 × √8) = 1. Cosine(q,B) = 5/(√2 × 5) ≈ 0.707.
 3. A matches the query's proportions exactly. B wins the raw ranking because of its large first coordinate. For unit vectors the dot product equals cosine similarity.
 
-**Where this comes up.** In a document search app, use the similarity convention supported by the embedding model. Evaluate a few known query and document pairs before changing normalization, since it can reorder results.
+**In practice.** In a document search app, use the similarity convention supported by the embedding model. Evaluate a few known query and document pairs before changing normalization, since it can reorder results.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Why might two similarity scores disagree about the best document?**
 
@@ -854,7 +878,7 @@ Without validation or strict mode, zip stops at the shorter input and silently c
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Implement dot(a, b) in Python and reject mismatched lengths.
 - Rank three example embeddings by dot product, then compare with cosine similarity.
@@ -879,13 +903,17 @@ Build a Python search function that accepts a query, document vectors, k, and a 
 
 [Further reading · NumPy · Dot product](https://numpy.org/doc/stable/reference/generated/numpy.dot.html)
 
+</details>
+
 <a id="s3-l5"></a>
 
-### 3.5 · Approximate Nearest Neighbor
+<details>
+<summary><strong>3.5 · Approximate Nearest Neighbor</strong></summary>
 
 In the dot-product lesson you ranked passages by a score. Here we study the search itself. A nearest neighbor is the stored item closest to the query under a chosen rule. Exact search checks every item. Approximate search takes a shortcut that can miss a close item. We’ll use distances on a number line so you can see exactly which item gets missed.
 
-**Work through this question.** Your support agent retrieves the two closest guide sections to a question. Imagine a tiny embedding with one coordinate so you can see every distance. The question sits at 4.9. Guide A sits at 4.8, B at 5.1, C at 4.0 and D at 8.0. Which two would a full search return?
+> **Scenario**  
+> Your support agent retrieves the two closest guide sections to a question. Imagine a tiny embedding with one coordinate so you can see every distance. The question sits at 4.9. Guide A sits at 4.8, B at 5.1, C at 4.0 and D at 8.0. Which two would a full search return?
 
 **Build an answer key you can check.** Subtract the query coordinate from each guide coordinate and take the absolute value. The distances are 0.1 for A, 0.2 for B, 0.9 for C and 3.1 for D. Smaller means closer under this metric. Score everything and sort, and your exact top two are A and B. In real retrieval the coordinates come from an encoder and you choose a compatible distance or similarity measure.
 
@@ -899,15 +927,15 @@ In the dot-product lesson you ranked passages by a score. Here we study the sear
 
 The encoder maps questions and passages into a shared space. The metric defines closeness. The index chooses where to look. The scorer ranks the visited candidates, and the selected passages become the model's context. An exact baseline tests the shortcut. Separately checking whether the passages answer the question tests the usefulness of the whole retrieval pipeline.
 
-**Worked example · Measure one approximate search**
+#### Worked example · Measure one approximate search
 
 1. For k = 3, suppose an exact search returns chunk IDs [A, B, C]. An approximate search on the same vectors returns [A, C, D].
 2. The two lists share A and C. Recall@3 is 2/3, about 67%. Returning the right IDs in a different order would still count them as matches.
 3. Repeat using a fixed collection of realistic queries. Average recall and record a latency distribution, including the slow tail. Compare settings at the same k and metric.
 
-**Where this comes up.** A RAG assistant first retrieves chunks, then passes selected text to a language model. If the index skips the sole chunk with a required fact, the generation step lacks that evidence. Track retrieval agreement and answer quality independently.
+**In practice.** A RAG assistant first retrieves chunks, then passes selected text to a language model. If the index skips the sole chunk with a required fact, the generation step lacks that evidence. Track retrieval agreement and answer quality independently.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How can a search engine skip most documents and still retrieve useful neighbors?**
 
@@ -990,7 +1018,7 @@ Scanning group 1 returns A, C, E, so recall@3 is 2/3 after three comparisons. Sc
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Use an exact search baseline to measure recall@k for an approximate index.
 
@@ -1014,13 +1042,17 @@ Add exact search and candidate-limited search behind the same interface. Compare
 
 [Further reading · Faiss · Similarity search and indexes](https://faiss.ai/)
 
+</details>
+
 <a id="s3-l6"></a>
 
-### 3.6 · Hierarchical Navigable Small World
+<details>
+<summary><strong>3.6 · Hierarchical Navigable Small World</strong></summary>
 
 ANN named the goal: retrieve nearby vectors with less searching. HNSW is one way to get there. Treat each vector as a place on a map and a stored link as a road. Search follows roads toward the query, using sparse upper layers for long moves and a denser lower layer for detail.
 
-**Work through this question.** Suppose a support agent needs the manual page closest in meaning to a question. Picture each page as a house on a single road. The question is at address 48. You can read the address of your current house and its linked neighbors. How would you reach the right street without visiting every house?
+> **Scenario**  
+> Suppose a support agent needs the manual page closest in meaning to a question. Picture each page as a house on a single road. The question is at address 48. You can read the address of your current house and its linked neighbors. How would you reach the right street without visiting every house?
 
 **Take a long jump first.** On the sparse upper map, enter at 5. It links to 45, which links to 95. The distances to 48 are 43, 3, and 47. Move from 5 to 45. Moving onward to 95 would take you farther away. Descend at 45. Computing those little distances plays the role of comparing real embedding vectors.
 
@@ -1030,15 +1062,15 @@ ANN named the goal: retrieve nearby vectors with less searching. HNSW is one way
 
 Turn the user’s question into a vector, use the upper layers to approach a useful neighborhood, then expand candidates in the denser lower graph. Look up the text attached to the best vector IDs and give it to the agent. To judge the shortcut, compare its returned IDs and timings with an exact scan on the same questions.
 
-**Worked example · Follow a small illustrative search**
+#### Worked example · Follow a small illustrative search
 
 1. On a number line, query 8.2 has distance 7.2 from an entry at 1. An upper-layer link to 7 reduces the distance to 1.2.
 2. On the bottom layer, suppose 7 links to 8 and 10. The distances are 0.2 and 1.8. Point 8 is the closest among the points examined.
 3. If a point at 8.1 is reachable through a less promising route, narrow exploration can miss it. A wider candidate pool gives more routes a chance at the cost of extra comparisons.
 
-**Where this comes up.** For interactive knowledge search, build an index once and compare several efSearch settings against exact results. Raising the search budget can be worthwhile for difficult queries, but its latency impact depends on the graph and hardware.
+**In practice.** For interactive knowledge search, build an index once and compare several efSearch settings against exact results. Raising the search budget can be worthwhile for difficult queries, but its latency impact depends on the graph and hardware.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How does a graph help find a nearby vector?**
 
@@ -1086,7 +1118,7 @@ The last column is mean recall@5 across the same 20 queries. Use representative 
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Vary efSearch and record how recall and latency change.
 
@@ -1110,13 +1142,17 @@ Benchmark an HNSW index against exact search. Keep the index fixed while sweepin
 
 [Further reading · Faiss · Similarity search and indexes](https://faiss.ai/)
 
+</details>
+
 <a id="s3-l7"></a>
 
-### 3.7 · Inverted File Index
+<details>
+<summary><strong>3.7 · Inverted File Index</strong></summary>
 
 HNSW gave every vector neighbors to visit. An inverted file index organizes the same collection into groups. Each group has a representative point called a centroid. A query first chooses nearby centroids, then searches the vectors in their groups.
 
-**Work through this question.** Imagine putting help articles into numbered drawers so you can open only the most promising drawers for each question. What happens to an article filed just across a drawer boundary? Use numbers on a line as tiny stand-ins for embeddings.
+> **Scenario**  
+> Imagine putting help articles into numbered drawers so you can open only the most promising drawers for each question. What happens to an article filed just across a drawer boundary? Use numbers on a line as tiny stand-ins for embeddings.
 
 **File each page once.** Suppose previous training on representative pages put the two drawer centers at 0 and 10. These centers are centroids. Nearest-center assignment files page 1 in drawer A, and pages 5.1 and 9 in drawer B. The boundary is 5. In an inverted file index each drawer stores a list of vector IDs. The number of drawers is nlist.
 
@@ -1126,15 +1162,15 @@ HNSW gave every vector neighbors to visit. An inverted file index organizes the 
 
 Training chooses representative centers, indexing assigns pages to lists, and serving assigns a question to some of those lists. The approximation happens when you choose which drawers to open. Measure how often excluded drawers contain a needed page before choosing nprobe for your agent.
 
-**Worked example · Miss a point at a cluster boundary**
+#### Worked example · Miss a point at a cluster boundary
 
 1. Suppose centroids are fixed at 0 and 10 on a number line. The stored points 3 and 5.1 go into different lists because each belongs to its nearer centroid.
 2. For query 4.9, centroid distances are 4.9 and 5.1. With nprobe = 1, search only the list near 0 and return point 3 at distance 1.9.
 3. With nprobe = 2, both lists are searched. Point 5.1 is only 0.2 away, so it becomes the nearest result. On real indexes nprobe cannot exceed nlist.
 
-**Where this comes up.** An internal document index may have many uneven clusters. Probing five lists does not guarantee examining five equal-sized groups. Measure the number of candidates and query latency as well as recall.
+**In practice.** An internal document index may have many uneven clusters. Probing five lists does not guarantee examining five equal-sized groups. Measure the number of candidates and query latency as well as recall.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Why does searching more clusters sometimes recover a missing neighbor?**
 
@@ -1158,7 +1194,7 @@ nlist sets the partition at build time. nprobe sets how much of that partition a
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Compare an IVF index at nprobe values of 1 and 5, keeping the queries fixed.
 
@@ -1182,13 +1218,17 @@ Train an IVF index on representative vectors. Measure how changing nprobe affect
 
 [Further reading · Faiss · Similarity search and indexes](https://faiss.ai/)
 
+</details>
+
 <a id="s3-l8"></a>
 
-### 3.8 · Product Quantization
+<details>
+<summary><strong>3.8 · Product Quantization</strong></summary>
 
 Even a shortlist can contain long vectors. Product quantization saves space by breaking each vector into smaller pieces and storing a short code for each piece. The code refers to a representative pattern that approximately reconstructs the original values.
 
-**Work through this question.** Your agent’s search index no longer fits in memory. Two stored vectors are [1, 2, 9, 10] and [2, 3, 10, 11]. Their first halves resemble each other, and their second halves do too. Could a small shared dictionary avoid writing four full numbers for every page?
+> **Scenario**  
+> Your agent’s search index no longer fits in memory. Two stored vectors are [1, 2, 9, 10] and [2, 3, 10, 11]. Their first halves resemble each other, and their second halves do too. Could a small shared dictionary avoid writing four full numbers for every page?
 
 **Spend memory once on reusable patterns.** Split each vector into two pairs. Imagine training produced two choices for the first pair, A0 = [1, 2] and A1 = [8, 8]. The second pair has B0 = [0, 0] and B1 = [9, 10]. Each pair has its own dictionary, called a codebook. Choose the nearest entry in each codebook.
 
@@ -1198,15 +1238,15 @@ Even a shortlist can contain long vectors. Product quantization saves space by b
 
 Product quantization replaces pieces of a vector with reusable IDs. IVF can first reduce which pages are considered, then PQ can shrink and score their representations. One source of error is skipping a page entirely. Another is changing the ranking among pages you kept. Compare exact, IVF-Flat, and compressed results to locate the loss.
 
-**Worked example · Encode four values with two choices per block**
+#### Worked example · Encode four values with two choices per block
 
 1. Split x = [1, 2, 8, 9] into [1, 2] and [8, 9]. Suppose the first codebook holds [0, 0] and [2, 2], and the second holds [6, 6] and [9, 9].
 2. The closest representatives are [2, 2] and [9, 9]. With zero-based codes the vector is stored as (1, 1). Its reconstructed approximation is [2, 2, 9, 9].
 3. For query [1, 2, 9, 9], squared distance to the reconstruction is 1. Squared distance to the original is also 1 here, but for query x itself they are 2 and 0. Compression can change candidate order.
 
-**Where this comes up.** When full embeddings exceed the memory budget, IVF-PQ can first shortlist clusters and then score compact codes. Keeping originals elsewhere allows exact reranking of a shortlist, with extra storage and reads.
+**In practice.** When full embeddings exceed the memory budget, IVF-PQ can first shortlist clusters and then score compact codes. Keeping originals elsewhere allows exact reranking of a shortlist, with extra storage and reads.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How can a search index remember a vector in fewer bytes?**
 
@@ -1226,7 +1266,7 @@ Report code size, shared codebook overhead and retrieval recall together when de
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Compare flat and compressed indexes on size, recall, and latency.
 
@@ -1242,13 +1282,17 @@ Once both pages are under consideration, their codes yield the same approximate 
 
 [Further reading · Faiss · Similarity search and indexes](https://faiss.ai/)
 
+</details>
+
 <a id="s3-l9"></a>
 
-### 3.9 · Matrix Operations
+<details>
+<summary><strong>3.9 · Matrix Operations</strong></summary>
 
 You used a dot product to score one pair. Put many vectors in rows and you can repeat the same computation across an entire table. Matrix multiplication organizes those dot products. Its dimensions tell you whether the intended pairs can line up.
 
-**Work through this question.** Your router scores each support ticket for two teams. For one ticket, multiply each feature by its importance and add the results. A matrix is a way to do that familiar dot product for many tickets and teams together. Let’s make every output cell mean something.
+> **Scenario**  
+> Your router scores each support ticket for two teams. For one ticket, multiply each feature by its importance and add the results. A matrix is a way to do that familiar dot product for many tickets and teams together. Let’s make every output cell mean something.
 
 **Give the axes names.** Ticket A has [2 login mentions, 1 payment mention]. Ticket B has [0, 3]. Stack those rows to make X = [[2, 1], [0, 3]]. Give login mentions weights [3, 0] for the login and billing teams, and payment mentions weights [1, 2]. The weight table W = [[3, 0], [1, 2]] has features as rows and teams as columns.
 
@@ -1258,15 +1302,15 @@ You used a dot product to score one pair. Put many vectors in rows and you can r
 
 A document embedding batch and a neural layer use the same pattern. Each row represents an item, each column in the weight table describes an output, and each resulting cell is one dot product. Write the axis names beside the shapes before interpreting a score.
 
-**Worked example · Calculate two scores per item**
+#### Worked example · Calculate two scores per item
 
 1. Use input rows [1, 2] and [3, 1]. Let the two output weight columns be [2, 1] and [0, 3].
 2. For the first row, the scores are 1×2 + 2×1 = 4 and 1×0 + 2×3 = 6. For the second they are 7 and 3.
 3. The result is [[4, 6], [7, 3]]. Adding bias [1, −1] to each row gives [[5, 5], [8, 2]]. In NumPy, X @ W performs the matrix product.
 
-**Where this comes up.** A ticket classifier might score one ticket against several routes. Write the semantic axis names beside the shapes to catch an accidental transpose, especially when two dimensions happen to have the same size.
+**In practice.** A ticket classifier might score one ticket against several routes. Write the semantic axis names beside the shapes to catch an accidental transpose, especially when two dimensions happen to have the same size.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How does one operation score every example in a batch?**
 
@@ -1286,7 +1330,7 @@ Follow one output cell from its row and column, then use the same reasoning for 
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Multiply a batch of row vectors by a weight matrix and verify the output shape.
 
@@ -1302,13 +1346,17 @@ The ticket table is (3, 4) and the weights are (4, 5). Each ticket gets five sco
 
 [Further reading · Dive into Deep Learning · Mathematical preliminaries](https://d2l.ai/chapter_preliminaries/index.html)
 
+</details>
+
 <a id="s3-l10"></a>
 
-### 3.10 · Statistics and Probability for ML
+<details>
+<summary><strong>3.10 · Statistics and Probability for ML</strong></summary>
 
 A run on ten questions gives you ten observations. The mean summarizes their center; their spread tells you how different the observations are. If you collect ten different questions, the summary can change. This lesson connects a measured result with the uncertainty around it.
 
-**Work through this question.** An agent answered four trial questions in 1, 1, 2, and 8 seconds. A teammate says the agent takes three seconds. Another says it usually takes about one or two. Can both be reading the same observations correctly?
+> **Scenario**  
+> An agent answered four trial questions in 1, 1, 2, and 8 seconds. A teammate says the agent takes three seconds. Another says it usually takes about one or two. Can both be reading the same observations correctly?
 
 **Choose the question before choosing the statistic.** The mean is (1 + 1 + 2 + 8)/4 = 3 seconds. It answers how total waiting time would be distributed evenly. The median is halfway between the middle times, (1 + 2)/2 = 1.5 seconds. A very slow run pulls the mean upward. Looking at the individual times reveals a delay the median mostly hides.
 
@@ -1318,15 +1366,15 @@ A run on ten questions gives you ten observations. The mean summarizes their cen
 
 A benchmark has two layers. First choose a measure that describes the user experience, such as average time or slow-tail latency. Then ask how much the estimate might move with new examples. Four related questions from one document provide little evidence about an entire production workload.
 
-**Worked example · Inspect a latency sample**
+#### Worked example · Inspect a latency sample
 
 1. Suppose five response times are 100, 100, 100, 100 and 600 ms. Their mean is 200 ms and their median is 100 ms.
 2. A bootstrap resample of five requests could include the slow request twice and three 100 ms requests. Its mean is 300 ms. A sample containing five 100 ms requests gives 100 ms.
 3. Repeated samples show sensitivity to the observed slow case. Five requests are too few to establish a stable production tail, and resampling cannot add traffic patterns you never measured.
 
-**Where this comes up.** Compare two retrievers on the same questions and examine per-question gains and losses. If a few questions drive the average, inspect those cases and gather more representative examples before declaring a winner.
+**In practice.** Compare two retrievers on the same questions and examine per-question gains and losses. If a few questions drive the average, inspect those cases and gather more representative examples before declaring a winner.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Is a model improvement bigger than the noise in our measurement?**
 
@@ -1346,7 +1394,7 @@ Report the sample unit, sample size and variation alongside a single headline sc
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Measure how a metric changes across different resamples of a small dataset.
 
@@ -1362,13 +1410,17 @@ Every resample reuses the short-FAQ observations. It can explore variation withi
 
 [Further reading · Dive into Deep Learning · Mathematical preliminaries](https://d2l.ai/chapter_preliminaries/index.html)
 
+</details>
+
 <a id="s3-l11"></a>
 
-### 3.11 · Calculus and Optimization
+<details>
+<summary><strong>3.11 · Calculus and Optimization</strong></summary>
 
 Earlier you measured sensitivity with derivatives. Now give that measurement a job: adjust a parameter to reduce prediction error. A loss is a number describing the error. Its gradient tells you the local direction of steepest increase, which guides a small move toward lower loss.
 
-**Work through this question.** Estimate a model call’s runtime from its input length. For a toy example, a request of length 2 takes 6 units of time. Your rule says prediction = weight × length. Start the weight at 1. How can a program discover which way to turn that one knob?
+> **Scenario**  
+> Estimate a model call’s runtime from its input length. For a toy example, a request of length 2 takes 6 units of time. Your rule says prediction = weight × length. Start the weight at 1. How can a program discover which way to turn that one knob?
 
 **Make an error into a number to minimize.** The initial prediction is 1×2 = 2, four units too low. Use squared error as the loss, L = (prediction − target)². Here L = (2 − 6)² = 16. Squaring gives a positive cost for either direction of error and charges a large error more heavily.
 
@@ -1378,15 +1430,15 @@ Earlier you measured sensitivity with derivatives. Now give that measurement a j
 
 Predict, measure error, trace how changing a parameter affects that error, and take a small downhill step. A neural network repeats this same sequence for many parameters and many examples. A model that fits this one request still needs evaluation on unseen lengths.
 
-**Worked example · Update one regression weight**
+#### Worked example · Update one regression weight
 
 1. Use prediction ŷ = wx for one example x = 2, y = 4. At w = 0, the prediction is 0 and squared loss (ŷ − y)² is 16.
 2. The gradient is 2(ŷ − y)x = −16. With learning rate 0.1, the new w is 0 − 0.1×(−16) = 1.6. Its prediction is 3.2 and loss falls to 0.64.
 3. From the same starting point a rate of 0.5 produces w = 8. The prediction becomes 16 and loss becomes 144. The correct sign alone could not guarantee a good step.
 
-**Where this comes up.** When training a small baseline model, log the loss and gradient norm over time. Compare candidate rates using identical starting weights and batches so the change in step size is interpretable.
+**In practice.** When training a small baseline model, log the loss and gradient norm over time. Compare candidate rates using identical starting weights and batches so the change in step size is interpretable.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Why can a model move downhill and still overshoot?**
 
@@ -1406,7 +1458,7 @@ A gradient gives direction locally. Recompute it after each parameter update.
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Implement gradient descent for a scalar regression model.
 
@@ -1422,13 +1474,17 @@ The prediction is 3×2 = 6 and the prediction error is zero. Its contribution to
 
 [Further reading · Dive into Deep Learning · Mathematical preliminaries](https://d2l.ai/chapter_preliminaries/index.html)
 
+</details>
+
 <a id="s3-l12"></a>
 
-### 3.12 · NumPy and Pandas
+<details>
+<summary><strong>3.12 · NumPy and Pandas</strong></summary>
 
 The math assumed clean rows with known meanings. Real data may have blank cells, repeated IDs or different units. Pandas helps you inspect and organize labeled tables; NumPy performs calculations on numerical arrays. The boundary between the two is where you verify the data still means what you think.
 
-**Work through this question.** Your retrieval dashboard claims a model averages 100 ms. The raw records include missing times and repeated document names, so which rows actually contributed to that number? Trace the rows before trusting the chart.
+> **Scenario**  
+> Your retrieval dashboard claims a model averages 100 ms. The raw records include missing times and repeated document names, so which rows actually contributed to that number? Trace the rows before trusting the chart.
 
 **Preserve the meaning of each row.** Three completed search requests have document IDs [A, A, B] and times [100, missing, 300] ms. The unit of observation is one request. Excluding the unmeasured duration gives a measured mean of (100 + 300)/2 = 200 ms with coverage 2 of 3. Substituting zero would give about 133 ms by inventing a fast measurement.
 
@@ -1438,15 +1494,15 @@ The math assumed clean rows with known meanings. Real data may have blank cells,
 
 Pandas keeps labeled events and metadata aligned while you clean and summarize them. NumPy handles the repeated numeric work on aligned coordinates. Carry IDs and missing-value counts across that handoff so an agent’s retrieval score can be traced back to an actual document and a measured request.
 
-**Worked example · Summarize a small search log**
+#### Worked example · Summarize a small search log
 
 1. Suppose the latency column contains [100, missing, 300] in milliseconds for three search requests. Check the missing count before choosing how to summarize.
 2. The mean of the two observed latencies is (100 + 300)/2 = 200 ms. Filling missing with zero would give about 133 ms and introduce a measurement you never made.
 3. Convert the two observed values into an array named times. The element-wise condition times > 250 gives [False, True]. Its mean is 0.5, the slow fraction among observed requests.
 
-**Where this comes up.** A monitoring job joins request logs to model versions. Check that each version key appears once in the lookup table so a join cannot accidentally count a request twice. Keep a count of missing latencies alongside the mean.
+**In practice.** A monitoring job joins request logs to model versions. Check that each version key appears once in the lookup table so a join cannot accidentally count a request twice. Keep a count of missing latencies alongside the mean.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **When should a data pipeline use a labeled table and when should it use an array?**
 
@@ -1470,7 +1526,7 @@ Preserve row identity and units in the table, then choose feature columns delibe
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Clean a small table, aggregate it, and vectorize a distance calculation.
 
@@ -1486,13 +1542,17 @@ They collect error per coordinate across documents. For this example the sums ar
 
 [Further reading · Dive into Deep Learning · Mathematical preliminaries](https://d2l.ai/chapter_preliminaries/index.html)
 
+</details>
+
 <a id="s3-l13"></a>
 
-### 3.13 · Supervised Learning
+<details>
+<summary><strong>3.13 · Supervised Learning</strong></summary>
 
 Suppose past tickets include both their text and the team that resolved them. The known team is a label. Supervised learning uses examples with labels to learn a mapping for future inputs. A held-out set lets you check whether that mapping works on examples the model hasn’t trained on.
 
-**Work through this question.** You want an agent to route urgent support tickets to a human. Out of ten test tickets, only two are genuinely urgent. A rule that sends everything to the normal queue claims 80% accuracy. Would you deploy it?
+> **Scenario**  
+> You want an agent to route urgent support tickets to a human. Out of ten test tickets, only two are genuinely urgent. A rule that sends everything to the normal queue claims 80% accuracy. Would you deploy it?
 
 **Write down what success costs.** The rule gets eight normal tickets right and misses both urgent ones. Accuracy is 8/10, but urgent-ticket recall is 0/2. Classification predicts a category such as urgent. A model predicting the number of minutes until resolution would instead perform regression and need a numeric error measure.
 
@@ -1502,15 +1562,15 @@ Suppose past tickets include both their text and the team that resolved them. Th
 
 Historical labels teach a relationship between inputs and outcomes. A split that resembles future use checks whether the relationship transfers. A baseline gives the comparison meaning, and precision and recall expose costs that a single accuracy number conceals.
 
-**Worked example · Read a confusion table**
+#### Worked example · Read a confusion table
 
 1. In 100 held-out tickets, 10 really need escalation. A model flags 8 tickets, 6 of which genuinely need escalation. It misses the remaining 4 real escalations.
 2. Precision is 6/8 = 75%, the fraction of flags that are correct. Recall is 6/10 = 60%, the fraction of real escalations detected.
 3. Always predicting ordinary gives 90% accuracy and zero recall on escalations. Inspect the four missed tickets and two false alarms to judge the operational trade-off.
 
-**Where this comes up.** To train on historical support tickets, exclude the final resolution note from prediction inputs if it appears only after triage. Split by time or customer when production use involves future tickets or unseen customers.
+**In practice.** To train on historical support tickets, exclude the final resolution note from prediction inputs if it appears only after triage. Split by time or customer when production use involves future tickets or unseen customers.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How can we tell whether a classifier learned a useful rule?**
 
@@ -1534,7 +1594,7 @@ Match the evaluation split to deployment and measure the mistakes that matter to
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Compare a classifier with a baseline on a held-out set and inspect errors.
 
@@ -1550,13 +1610,17 @@ Precision rises to 1/1 because the one alert is correct. Recall falls to 1/2 bec
 
 [Further reading · scikit-learn · User guide](https://scikit-learn.org/stable/user_guide.html)
 
+</details>
+
 <a id="s3-l14"></a>
 
-### 3.14 · Unsupervised Learning
+<details>
+<summary><strong>3.14 · Unsupervised Learning</strong></summary>
 
 The previous model had an answer key. Now imagine a folder of unlabeled tickets. You can still look for groups of similar tickets or directions in which their measurements vary together. These tasks are called unsupervised learning. The resulting groups need interpretation.
 
-**Work through this question.** A support team has measurements for documents but no labels saying which family each document belongs to. Each document has two scores. Four points are A = [1, 1], B = [1, 3], C = [7, 7], and D = [7, 9]. Can the data suggest useful groups?
+> **Scenario**  
+> A support team has measurements for documents but no labels saying which family each document belongs to. Each document has two scores. Four points are A = [1, 1], B = [1, 3], C = [7, 7], and D = [7, 9]. Can the data suggest useful groups?
 
 **Let examples vote with their distance.** Try two representative centers initially at A and D. B is 2 units from A and much farther from D. C is 2 units from D and much farther from A. Assign each point to its nearer center. This gives {A, B} and {C, D}. You supplied the number of groups yourself.
 
@@ -1566,15 +1630,15 @@ The previous model had an answer key. Now imagine a folder of unlabeled tickets.
 
 Clustering offers candidate groups when labels are unavailable. PCA offers a compact view of variation. For a retrieval agent, the groups might become coarse search lists. Decide whether they are useful by measuring retrieved evidence, because a tidy-looking plot is only a picture of the chosen features.
 
-**Worked example · Run a clustering iteration by hand**
+#### Worked example · Run a clustering iteration by hand
 
 1. Use response lengths [1, 2, 8, 9] and start two centers at 1 and 8. Nearest-center assignment groups [1, 2] together and [8, 9] together.
 2. Update the centers to (1 + 2)/2 = 1.5 and (8 + 9)/2 = 8.5. Reassigning these four points yields the same two groups.
 3. Inspect sample messages. If one group contains short acknowledgements and the other full explanations, the clusters may describe response style. They do not establish quality by themselves.
 
-**Where this comes up.** A team clusters support conversations to discover recurring themes. Inspect representative examples and compare several initializations and feature choices before naming the groups.
+**In practice.** A team clusters support conversations to discover recurring themes. Inspect representative examples and compare several initializations and feature choices before naming the groups.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What can we learn from examples that have no labels?**
 
@@ -1594,7 +1658,7 @@ An algorithm discovers patterns under your distance metric. Give a cluster a mea
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Cluster a small dataset and visualize it with a two-component PCA projection.
 
@@ -1610,13 +1674,17 @@ A separate center can memorize each point. The training distance rewards extra c
 
 [Further reading · scikit-learn · User guide](https://scikit-learn.org/stable/user_guide.html)
 
+</details>
+
 <a id="s3-l15"></a>
 
-### 3.15 · Neural Network Foundations
+<details>
+<summary><strong>3.15 · Neural Network Foundations</strong></summary>
 
 A weighted sum combines features into one number. A neural network repeats that operation in layers and applies nonlinear functions between layers, letting later calculations depend on patterns learned earlier. Training adjusts the weights using the error at the output.
 
-**Work through this question.** Suppose the urgency of a support ticket rises only after its signal clears a threshold. One straight line cannot stay flat over a whole range and then start rising. How could a handful of arithmetic operations build that bend?
+> **Scenario**  
+> Suppose the urgency of a support ticket rises only after its signal clears a threshold. One straight line cannot stay flat over a whole range and then start rising. How could a handful of arithmetic operations build that bend?
 
 **Build a switch that can also carry a magnitude.** Take a toy signal x = 3. Compute z = w×x − 2 with w = 1, giving z = 1. Keep a positive result and replace a negative one with zero. This function, ReLU, gives hidden value h = 1. With x = 1, z would be −1 and h would be 0. The threshold creates the bend.
 
@@ -1626,15 +1694,15 @@ A weighted sum combines features into one number. A neural network repeats that 
 
 A layer combines inputs; an activation bends the relationship; an output turns hidden signals into a score. Training sends sensitivity backward along those operations. Attention extends the idea with interactions between tokens, using dot products to decide which token information to combine. Those calculations can also participate in backpropagation.
 
-**Worked example · Trace one active neuron**
+#### Worked example · Trace one active neuron
 
 1. Let x = 2, weight w = 1 and fixed bias b = −1. The value before activation is wx + b = 1. ReLU(1) = 1, so the prediction is 1.
 2. For target 3, squared loss is (1 − 3)² = 4. The slope with respect to the prediction is 2(1 − 3) = −4.
 3. Here ReLU has slope 1, and wx + b has slope x = 2 with respect to w. Multiply the local slopes to get −4 × 1 × 2 = −8. A small increase in w should lower loss.
 
-**Where this comes up.** A routing model can turn ticket features into scores for several queues. If a unit produces zero for every training example, checking its inputs before ReLU helps explain why its incoming weights may receive zero gradient.
+**In practice.** A routing model can turn ticket features into scores for several queues. If a unit produces zero for every training example, checking its inputs before ReLU helps explain why its incoming weights may receive zero gradient.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How does a neural network connect a wrong prediction to the weight that produced it?**
 
@@ -1658,7 +1726,7 @@ Keep the prediction, loss, gradient and optimizer update distinct when tracing t
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Trace the forward pass and one gradient in a small network by hand.
 
@@ -1674,25 +1742,25 @@ z becomes 1.03, y becomes 2.06, and the loss is 1.94² = 3.7636. The true drop o
 
 [Further reading · Dive into Deep Learning · Mathematical preliminaries](https://d2l.ai/chapter_preliminaries/index.html)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-4"></a>
 
-## 4. Deep Learning & PyTorch
+### 4. Deep Learning & PyTorch
 
 Train, debug, and evaluate neural networks with reproducible experiments.
 
-- [4.1 Tensors and autograd](#s4-l1)
-- [4.2 Training loops](#s4-l2)
-- [4.3 Attention and Transformers](#s4-l3)
-
 <a id="s4-l1"></a>
 
-### 4.1 · Tensors and autograd
+<details>
+<summary><strong>4.1 · Tensors and autograd</strong></summary>
 
 The network from the previous lesson needs arrays for its inputs and weights. PyTorch calls these arrays tensors. As you calculate with them, automatic differentiation can track the operations needed to find how a loss depends on each weight.
 
-**Work through this question.** You have already differentiated one weight by hand. Now imagine doing the same for every weight in a network. A tensor library can record the arithmetic and follow it backward for you, provided the numbers have the shape and meaning you intended.
+> **Scenario**  
+> You have already differentiated one weight by hand. Now imagine doing the same for every weight in a network. A tensor library can record the arithmetic and follow it backward for you, provided the numbers have the shape and meaning you intended.
 
 **Make a batch small enough to inspect.** Take input lengths x = [1, 2], target times t = [2, 4], and a trainable scalar weight w = 1. In PyTorch, create w with torch.tensor(1.0, requires_grad=True). Multiplying x by the scalar reuses the same weight for both examples, producing predictions [1, 2]. Put the tensors on the same device to perform the arithmetic.
 
@@ -1702,15 +1770,15 @@ The network from the previous lesson needs arrays for its inputs and weights. Py
 
 A tensor supplies numbers and axes. Broadcasting lets one weight serve two inputs. The forward computation turns predictions into one scalar loss, and autograd traces it back to the shared weight. Confirm a new training pipeline with a tiny batch whose output and gradient you can already predict.
 
-**Worked example · Trace one weight from prediction to gradient**
+#### Worked example · Trace one weight from prediction to gradient
 
 1. Let the input x be 2, the target be 5, and the trainable weight w start at 2. The prediction w × x is 4. Squaring the error gives a loss of (4 − 5)² = 1.
 2. The derivative with respect to the prediction is 2 × (4 − 5) = −2. Changing w changes the prediction twice as fast because x = 2. Multiplying those sensitivities gives a weight gradient of −4.
 3. With a learning rate of 0.1, the new weight is 2 − 0.1 × (−4) = 2.4. Predict again to get 4.8 and a smaller loss of 0.04.
 
-**Where this comes up.** A batch predictor unexpectedly produces a whole table of errors. Predictions shaped (32, 1) minus labels shaped (32,) broadcast to (32, 32). Align both shapes first so each prediction is compared with its own label.
+**In practice.** A batch predictor unexpectedly produces a whole table of errors. Predictions shaped (32, 1) minus labels shaped (32,) broadcast to (32, 32). Align both shapes first so each prediction is compared with its own label.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How does a model know which way to move a weight?**
 
@@ -1730,7 +1798,7 @@ Check the shape of each intermediate result. A valid tensor operation can still 
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Reproduce a finite-difference gradient with PyTorch autograd.
 
@@ -1746,13 +1814,17 @@ For this example L(w) = 2.5(w − 2)². At w = 1.01 the loss is 2.45025, and at 
 
 [Further reading · PyTorch · Learn the basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html)
 
+</details>
+
 <a id="s4-l2"></a>
 
-### 4.2 · Training loops
+<details>
+<summary><strong>4.2 · Training loops</strong></summary>
 
 You know how to calculate a prediction and its gradient. Training arranges those operations in order: take a batch, predict, measure loss, compute gradients, update parameters, and repeat. Validation measures performance on separate data while you choose training settings.
 
-**Work through this question.** A training loop is easier to trust when you can narrate one entire lap and verify it with a calculator. Use the runtime estimator again. The batch contains input lengths [1, 2] and target times [2, 4]. Start with one shared weight w = 1.
+> **Scenario**  
+> A training loop is easier to trust when you can narrate one entire lap and verify it with a calculator. Use the runtime estimator again. The batch contains input lengths [1, 2] and target times [2, 4]. Start with one shared weight w = 1.
 
 **Take a measurement before changing anything.** A dataset supplies examples. A loader groups them into batches. On this batch, predict [1, 2] and compare against the targets. The mean squared loss is (1 + 4)/2 = 2.5. Distinguish a batch, which usually triggers one update, from an epoch, which passes through the training dataset once.
 
@@ -1762,15 +1834,15 @@ You know how to calculate a prediction and its gradient. Training arranges those
 
 The training batch supplies a direction for changing weights. Validation shows whether those changes also help held-out examples. Track both curves when training an agent’s router or reranker. A reproducible run records the split, optimizer, and selected checkpoint alongside the performance figure.
 
-**Worked example · Choose a checkpoint for a ticket classifier**
+#### Worked example · Choose a checkpoint for a ticket classifier
 
 1. Set aside 20 of 100 independent labeled tickets for validation. With 80 training tickets and a batch size of 8, each epoch contains 10 updates.
 2. For each training batch, clear old gradients, compute predictions and loss, call backward(), and step the optimizer. At epoch end, measure validation loss with fixed weights.
 3. Suppose validation losses across three epochs are 0.61, 0.42, and 0.53 while training losses fall throughout. Among those checkpoints, epoch two has the lowest validation loss. Keep a separate test set for the final estimate.
 
-**Where this comes up.** A help desk tags several messages from a single incident. Group the whole incident into one split so a near-identical follow-up cannot make validation look deceptively easy.
+**In practice.** A help desk tags several messages from a single incident. Group the whole incident into one split so a near-identical follow-up cannot make validation look deceptively easy.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What happens during one pass through a training dataset?**
 
@@ -1790,7 +1862,7 @@ Training decides how to update weights. Validation informs which training choice
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Train a small classifier and plot the train and validation curves.
 
@@ -1806,13 +1878,17 @@ It measures performance on examples that influenced the parameters. It no longer
 
 [Further reading · PyTorch · Learn the basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html)
 
+</details>
+
 <a id="s4-l3"></a>
 
-### 4.3 · Attention and Transformers
+<details>
+<summary><strong>4.3 · Attention and Transformers</strong></summary>
 
 The meaning of a word can depend on the words around it. Attention computes how strongly one position should draw information from other positions. Your dot-product knowledge returns here: a query scores keys, and those scores determine how values are mixed.
 
-**Work through this question.** In a ticket message, the word “it” borrows meaning from an earlier word. How could a model decide how much information to borrow from each position? Trace one tiny example. The numbers here are chosen so you can follow them; a real model learns the transformations that produce them.
+> **Scenario**  
+> In a ticket message, the word “it” borrows meaning from an earlier word. How could a model decide how much information to borrow from each position? Trace one tiny example. The numbers here are chosen so you can follow them; a real model learns the transformations that produce them.
 
 **Give matching and message content separate jobs.** At the position for “it”, take a two-number query q = [1, 1]. Two earlier positions have keys k₁ = [1, 1] and k₂ = [0, 0]. Their values, the information available to carry forward, are v₁ = [4, 0] and v₂ = [0, 2]. The query and key decide a match. The value determines what that match actually contributes.
 
@@ -1822,15 +1898,15 @@ The meaning of a word can depend on the words around it. Attention computes how 
 
 Project a sequence into queries, keys, and values. Match keys with each query, apply the mask, normalize scores, and combine the allowed values. Many heads can learn different mixtures. A Transformer layer also applies further transformations and residual connections. Your agent repeatedly invokes a model made of such layers as it reads user messages and tool observations.
 
-**Worked example · Mix two pieces of evidence**
+#### Worked example · Mix two pieces of evidence
 
 1. Imagine one query has scaled scores of 0 and ln(3) against two allowed keys. Exponentiating those scores gives 1 and 3.
 2. Divide by their sum of 4. The attention weights are 0.25 and 0.75. If their values are the single numbers 2 and 10, the mixed output is 0.25 × 2 + 0.75 × 10 = 8.
 3. If the second key is a future position in a causal decoder, mask it before softmax. The first key now receives all the weight, giving an output of 2.
 
-**Where this comes up.** A document encoder can use words on both sides to represent a phrase. An autocomplete model must generate before the later words exist. Applying the causal mask during training matches what the autocomplete model will see at use time.
+**In practice.** A document encoder can use words on both sides to represent a phrase. An autocomplete model must generate before the later words exist. Applying the causal mask during training matches what the autocomplete model will see at use time.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How does one word pick up information from another?**
 
@@ -1850,7 +1926,7 @@ Keys determine the weights, values determine what gets mixed, and the mask deter
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Implement single-head attention and test a causal mask.
 
@@ -1866,25 +1942,25 @@ Softmax gives each key one half, regardless of their shared score. Half of [4, 0
 
 [Further reading · PyTorch · Learn the basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-5"></a>
 
-## 5. LLM Engineering
+### 5. LLM Engineering
 
 Turn language models into reliable application components.
 
-- [5.1 Model behavior and context](#s5-l1)
-- [5.2 Prompts and structured outputs](#s5-l2)
-- [5.3 Tool calling](#s5-l3)
-
 <a id="s5-l1"></a>
 
-### 5.1 · Model behavior and context
+<details>
+<summary><strong>5.1 · Model behavior and context</strong></summary>
 
 A language model receives a sequence of tokens, which are units of text, and produces scores for possible next tokens. Your application chooses what context goes in. A record from your database can affect an answer only if the system gives the model access to that information.
 
-**Work through this question.** A colleague asks your support assistant, “Is ticket T-17 resolved?” You know the sentence needs a yes or a no. Does the model know which one? Start by imagining exactly what arrives at the model when you send that question.
+> **Scenario**  
+> A colleague asks your support assistant, “Is ticket T-17 resolved?” You know the sentence needs a yes or a no. Does the model know which one? Start by imagining exactly what arrives at the model when you send that question.
 
 **Look inside the envelope.** The text is split into small units called tokens. A token can be a whole word, a piece of a word, or punctuation. Different models may split T-17 differently. The model receives the question and any messages your app includes. If the ticket record never entered that envelope, the actual status is still sitting in your database.
 
@@ -1896,15 +1972,15 @@ A language model receives a sequence of tokens, which are units of text, and pro
 
 The ticket travels from the database into a message, the message becomes tokens, and the model generates a reply conditioned on those tokens. Context selection determines which facts are available. Sampling affects how the answer is expressed. Your agent will need to control both.
 
-**Worked example · Budget a support conversation**
+#### Worked example · Budget a support conversation
 
 1. For an illustrative combined limit of 4,000 tokens, count 400 for instructions, 900 for history, 1,600 for retrieved text, and 100 for the question. The input totals 3,000.
 2. Reserve 600 for the answer. The planned total is 3,600, leaving 400 tokens of headroom. Adding another 700-token passage would exceed the budget by 300.
 3. Choose a more relevant passage or trim redundant history. Compare time to first token and total completion time separately, since generating a longer answer can increase the latter.
 
-**Where this comes up.** A release-note assistant can use a more varied sampling configuration to brainstorm headlines. Its version numbers still need checking against the supplied release record, whatever the sampling setting.
+**In practice.** A release-note assistant can use a more varied sampling configuration to brainstorm headlines. Its version numbers still need checking against the supplied release record, whatever the sampling setting.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What does a language model do when you press Send?**
 
@@ -1924,7 +2000,7 @@ Measure token usage with the target tokenizer and evaluate generated answers aga
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Compare outputs and token costs across two sampling configurations.
 
@@ -1940,13 +2016,17 @@ First inspect the actual messages. If they contain only yesterday’s record, lo
 
 [Further reading · Ollama · Tool calling](https://docs.ollama.com/capabilities/tool-calling)
 
+</details>
+
 <a id="s5-l2"></a>
 
-### 5.2 · Prompts and structured outputs
+<details>
+<summary><strong>5.2 · Prompts and structured outputs</strong></summary>
 
 A prompt supplies instructions and task data. A schema states what fields and values the result may contain. Think of your Angular component receiving a response: it needs a predictable shape and a meaningful value before it can display the correct state.
 
-**Work through this question.** Your Angular component expects an object with a ticket ID and a status. A perfectly understandable reply such as “T-17 is waiting for review” makes the component show a blank status badge. How do you turn a language task into a dependable data contract?
+> **Scenario**  
+> Your Angular component expects an object with a ticket ID and a status. A perfectly understandable reply such as “T-17 is waiting for review” makes the component show a blank status badge. How do you turn a language task into a dependable data contract?
 
 **Start from the consuming component.** Suppose the badge supports waiting, resolved, and unknown. Write down the smallest useful value: {"ticket_id":"T-17","status":"waiting"}. Both fields are required, and the status must be one of those three strings. Now the model and the renderer have a shared definition of success. This definition is the output schema.
 
@@ -1958,15 +2038,15 @@ A prompt supplies instructions and task data. A schema states what fields and va
 
 Work backward from the UI: define its contract, demonstrate the desired mapping, supply the evidence, and validate before rendering. You will reuse this same boundary in the opposite direction when a model sends arguments to an agent tool.
 
-**Worked example · Classify a message before routing it**
+#### Worked example · Classify a message before routing it
 
 1. For “I cannot sign in”, define a result with category restricted to access, billing, or other, plus a required quote copied from the message.
 2. A result with category access and quote “cannot sign in” passes the allowed-category check and the evidence check. A result containing category login fails the enum rule.
 3. Return the specific validation error to a bounded repair attempt. If the response still fails, route the message to manual review. Keep the original input and validation outcome available for evaluation.
 
-**Where this comes up.** An Angular dashboard expects named ticket categories. A schema prevents unexpected keys from silently breaking grouping, while a labeled sample of real tickets measures whether the chosen categories actually match user intent.
+**In practice.** An Angular dashboard expects named ticket categories. A schema prevents unexpected keys from silently breaking grouping, while a labeled sample of real tickets measures whether the chosen categories actually match user intent.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How do you turn an unpredictable answer into data your UI can use?**
 
@@ -1986,7 +2066,7 @@ Validate structure in code and test meaning with representative examples.
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Parse and validate a structured answer and handle malformed output.
 
@@ -2002,13 +2082,17 @@ Compare the returned ID with the requested ID. Both values can be strings and sa
 
 [Further reading · Ollama · Tool calling](https://docs.ollama.com/capabilities/tool-calling)
 
+</details>
+
 <a id="s5-l3"></a>
 
-### 5.3 · Tool calling
+<details>
+<summary><strong>5.3 · Tool calling</strong></summary>
 
 You already know how to validate structured output. This time the object asks your program to do something, such as look up a ticket. Tool calling is the exchange in which the model proposes the call, your code executes it, and the result comes back as evidence.
 
-**Work through this question.** A model can produce the sentence “I checked T-17” without ever touching your ticket system. What would have to happen inside your program for that sentence to be earned?
+> **Scenario**  
+> A model can produce the sentence “I checked T-17” without ever touching your ticket system. What would have to happen inside your program for that sentence to be earned?
 
 **Hand over a menu of allowed operations.** Publish a description for lookup_ticket: it reads one record and takes a single string named ticket_id. The model sees the name, description, and parameter shape. The actual database function stays inside your application. For “Where is T-17?”, the model can now propose lookup_ticket with {"ticket_id":"T-17"}.
 
@@ -2018,15 +2102,15 @@ You already know how to validate structured output. This time the object asks yo
 
 A tool call crosses the model–application boundary twice. A request travels out, your code validates and executes it, and an observation travels back. The bounded agent loop in Stage 8 will repeat this exchange when the first observation creates a new question.
 
-**Worked example · Look up a delivery without guessing its status**
+#### Worked example · Look up a delivery without guessing its status
 
 1. The user asks where order A17 is. The model requests lookup_order with order_id set to A17. The server checks the identifier and confirms the signed-in user can view it.
 2. The lookup returns status dispatched and a tracking event timestamp. Pass these fields back with the corresponding tool-call identifier.
 3. The assistant can now report the recorded dispatch. If no delivery estimate came back, it can say that the estimate is unavailable. A malformed identifier gets a validation result before the lookup runs.
 
-**Where this comes up.** A customer support assistant might know an order number copied into the chat. Ownership is still checked by the application against the signed-in account on every lookup.
+**In practice.** A customer support assistant might know an order number copied into the chat. Ownership is still checked by the application against the signed-in account on every lookup.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Who actually executes an action requested by a model?**
 
@@ -2046,7 +2130,7 @@ Keep authority, validation, and execution in application code. Use the model to 
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Wire a read-only tool into a model loop and test an invalid argument.
 
@@ -2062,25 +2146,25 @@ Record an unknown-tool error and leave the ticket unchanged. If you continue the
 
 [Further reading · Ollama · Tool calling](https://docs.ollama.com/capabilities/tool-calling)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-6"></a>
 
-## 6. Fine-tuning & Model Optimization
+### 6. Fine-tuning & Model Optimization
 
 Decide when adapting model weights makes sense and measure the result.
 
-- [6.1 Dataset design and baselines](#s6-l1)
-- [6.2 LoRA and QLoRA](#s6-l2)
-- [6.3 Efficient inference](#s6-l3)
-
 <a id="s6-l1"></a>
 
-### 6.1 · Dataset design and baselines
+<details>
+<summary><strong>6.1 · Dataset design and baselines</strong></summary>
 
 Before changing weights, collect examples of what good behavior means. Run the current system on them. That starting measurement is a baseline. It lets you distinguish a missing fact, a confusing instruction and a recurring behavior that might benefit from training.
 
-**Work through this question.** Your assistant sends eight of twenty password-reset tickets to the billing queue. A teammate suggests fine-tuning. Before spending a day training, can you design an experiment that tells you what actually went wrong?
+> **Scenario**  
+> Your assistant sends eight of twenty password-reset tickets to the billing queue. A teammate suggests fine-tuning. Before spending a day training, can you design an experiment that tells you what actually went wrong?
 
 **Define one decision you can score.** Use an input ticket and one expected queue per example. A ticket saying “I forgot my password” has label account-access. Agree on ambiguous cases with the people who route real tickets. If two identical inputs have different expected labels because annotators followed different rules, the training signal itself is inconsistent.
 
@@ -2092,15 +2176,15 @@ Before changing weights, collect examples of what good behavior means. Run the c
 
 The baseline gives you a starting measurement. Error inspection tells you whether the missing ingredient is an instruction, a changing fact, or a repeated behavior that may benefit from training. A held-out test measures how the selected solution transfers.
 
-**Worked example · Evaluate a proposed routing model**
+#### Worked example · Evaluate a proposed routing model
 
 1. Define three ticket queues and label boundary cases. Keep multiple messages about the same incident together when splitting the data.
 2. On 50 validation tickets, a simple prompt routes 39 correctly, or 78%. An adapter routes 42 correctly, or 84%. Inspect the three-ticket net gain and identify which errors changed.
 3. Suppose rare billing tickets now route less reliably. Compare category-level results and the cost of those mistakes before choosing a model. Confirm the decision on held-out test incidents.
 
-**Where this comes up.** An internal policy bot misses yesterday’s rule change. Retrieve the latest approved policy for this problem. Consider tuning separately if the bot repeatedly fails to follow the required answer format even when it has the correct evidence.
+**In practice.** An internal policy bot misses yesterday’s rule change. Retrieve the latest approved policy for this problem. Consider tuning separately if the bot repeatedly fails to follow the required answer format even when it has the correct evidence.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How can you tell whether fine-tuning is worth doing?**
 
@@ -2120,7 +2204,7 @@ Write down the target behavior and measure a simple baseline before spending com
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Build a small typed dataset and reserve a held-out evaluation split.
 
@@ -2136,13 +2220,17 @@ Near-duplicate wording, customer details, and incident-specific clues can still 
 
 [Further reading · Google · Rules of machine learning](https://developers.google.com/machine-learning/guides/rules-of-ml)
 
+</details>
+
 <a id="s6-l2"></a>
 
-### 6.2 · LoRA and QLoRA
+<details>
+<summary><strong>6.2 · LoRA and QLoRA</strong></summary>
 
 A model stores much of what it learned in large weight matrices. LoRA learns a compact change to selected matrices while leaving the original weights fixed. QLoRA adds a low-precision representation of the base model to reduce training memory needs.
 
-**Work through this question.** Your routing model has a stable pattern of mistakes. You want to train it on corrected tickets, but updating every weight is expensive. Could you leave the original model in place and teach it a small correction?
+> **Scenario**  
+> Your routing model has a stable pattern of mistakes. You want to train it on corrected tickets, but updating every weight is expensive. Could you leave the original model in place and teach it a small correction?
 
 **Picture a correction sheet.** A layer transforms an input vector using a matrix of weights W. Ordinary fine-tuning can update W directly. Instead, keep W fixed and add a learned correction to the layer output. The ticket still passes through the original layer. Your training examples teach the extra path how to adjust the result.
 
@@ -2154,15 +2242,15 @@ A model stores much of what it learned in large weight matrices. LoRA learns a c
 
 Stage 3 matrix multiplication now pays off. A small pair of matrices produces a structured correction. LoRA trains that correction, QLoRA reduces frozen-base storage, and the evaluation set tells you whether either choice improves ticket routing.
 
-**Worked example · Count the trainable numbers**
+#### Worked example · Count the trainable numbers
 
 1. Take one weight matrix with 1,000 rows and 1,000 columns. Updating every entry would train 1,000,000 parameters.
 2. At rank 8, use factors shaped (1,000, 8) and (8, 1,000). Together they contain 8,000 + 8,000 = 16,000 trainable parameters, or 1.6% of this matrix’s original count.
 3. Their product has shape (1,000, 1,000), so the scaled correction fits the frozen layer. Evaluate the adapted model on unseen examples to see whether rank 8 provided enough capacity.
 
-**Where this comes up.** A support team wants different response styles for two products. Separate small adapters can reuse a common base. Packaging each adapter with the correct base revision is essential when comparing deployments.
+**In practice.** A support team wants different response styles for two products. Separate small adapters can reuse a common base. Packaging each adapter with the correct base revision is essential when comparing deployments.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How can a small adapter change a large model?**
 
@@ -2182,7 +2270,7 @@ Adapter parameter count depends on the targeted dimensions and rank. Peak traini
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Train a small adapter and compare held-out results to the base model.
 
@@ -2198,13 +2286,17 @@ The factors can be 100 by 4 and 4 by 80. That is 400 + 320 = 720 trainable entri
 
 [Further reading · Google · Rules of machine learning](https://developers.google.com/machine-learning/guides/rules-of-ml)
 
+</details>
+
 <a id="s6-l3"></a>
 
-### 6.3 · Efficient inference
+<details>
+<summary><strong>6.3 · Efficient inference</strong></summary>
 
 Inference means using a trained model to generate an output. A user notices waiting time; an operator also cares how many requests finish per minute and how much memory they use. These measurements can move in different directions.
 
-**Work through this question.** Eight people ask the support assistant for help at once. You hear two complaints: “I waited too long for the first word” and “the server finishes too few tickets per minute.” They sound alike, but they measure different things.
+> **Scenario**  
+> Eight people ask the support assistant for help at once. You hear two complaints: “I waited too long for the first word” and “the server finishes too few tickets per minute.” They sound alike, but they measure different things.
 
 **Time the trip of one ticket.** Start a timer when a request arrives, then mark when processing starts, when the first output token appears, and when the answer finishes. Imagine 200 ms in a queue, 300 ms to process the prompt, and 500 ms to finish generation after the first token. The first token arrives at 500 ms and completion at 1,000 ms.
 
@@ -2214,15 +2306,15 @@ Inference means using a trained model to generate an output. A user notices wait
 
 Use the same routing questions and target hardware for each configuration. Record memory, requests per second, first-token latency, complete-response latency, and correct answers. The right choice is the one that meets the support desk’s response target while preserving the needed task quality.
 
-**Worked example · Compare two serving configurations**
+#### Worked example · Compare two serving configurations
 
 1. Replay the same 20 requests, each generating 50 tokens. The run produces 1,000 output tokens. If configuration A takes 10 seconds, its aggregate output throughput is 100 tokens per second.
 2. Configuration B finishes in 8 seconds, giving 125 tokens per second. If its 95th-percentile time to first token rises from 0.4 to 0.9 seconds, interactive users may experience a slower start.
 3. Compare both on the same answer-quality checks and memory budget. Repeat with longer prompts and realistic concurrency before picking a configuration.
 
-**Where this comes up.** A nightly summarization queue can tolerate waiting for a batch. A live coding assistant benefits from a quick first response. The same throughput measurement can inform different deployment choices for these workloads.
+**In practice.** A nightly summarization queue can tolerate waiting for a batch. A live coding assistant benefits from a quick first response. The same throughput measurement can inform different deployment choices for these workloads.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How do you make generation faster without losing track of quality?**
 
@@ -2242,7 +2334,7 @@ Report request latency, throughput, memory, and task quality together under a st
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Record memory, latency, and quality for two inference configurations.
 
@@ -2258,25 +2350,25 @@ Separate queue time from execution time in traces. A long wait to fill batches c
 
 [Further reading · Google · Rules of machine learning](https://developers.google.com/machine-learning/guides/rules-of-ml)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-7"></a>
 
-## 7. RAG & Knowledge Engineering
+### 7. RAG & Knowledge Engineering
 
 Build document retrieval that can be inspected, tuned, and evaluated.
 
-- [7.1 Ingestion and chunking](#s7-l1)
-- [7.2 Retrieval and reranking](#s7-l2)
-- [7.3 Grounding and RAG evaluation](#s7-l3)
-
 <a id="s7-l1"></a>
 
-### 7.1 · Ingestion and chunking
+<details>
+<summary><strong>7.1 · Ingestion and chunking</strong></summary>
 
 A model cannot read a whole company handbook on every request if the handbook exceeds the available input space. Retrieval-augmented generation first selects relevant text and then uses it to help answer. Ingestion prepares that text. Chunking divides it into pieces that can be retrieved individually.
 
-**Work through this question.** A handbook has one rule for ordinary tickets and a different rule for urgent ones. Imagine handing a colleague a slip of paper that says only ‘after two days’. Could they safely apply it?
+> **Scenario**  
+> A handbook has one rule for ordinary tickets and a different rule for urgent ones. Imagine handing a colleague a slip of paper that says only ‘after two days’. Could they safely apply it?
 
 **Keep the condition attached.** Read the source aloud: ‘Ordinary requests: follow up after two days. Urgent requests: call the duty desk immediately.’ A fixed cut after ‘Urgent requests’ strands its instruction on the next slip. The two strings still exist in storage, yet neither slip on its own explains the urgent rule.
 
@@ -2286,15 +2378,15 @@ A model cannot read a whole company handbook on every request if the handbook ex
 
 Ingestion turns a human document into small pieces that still make sense alone. Chunk boundaries preserve meaning; metadata preserves where that meaning came from. Retrieval can only return what this step preserved.
 
-**Worked example · Index a leave policy with a meaningful exception**
+#### Worked example · Index a leave policy with a meaningful exception
 
 1. A section says requests need five days’ notice. The next sentence exempts emergency leave. Keep those sentences together under the Requests heading.
 2. Store the text with its document ID, revision, section heading, and source location. When rendering a citation, use those fields to open the original passage.
 3. Ask “How soon can I request emergency leave?” Inspect the retrieved text. If the rule appears without its exception, revise the boundary and rerun the query.
 
-**Where this comes up.** In an installation guide, a command and its prerequisites may sit under neighboring headings. Include enough heading context to identify the applicable platform, especially when commands differ between systems.
+**In practice.** In an installation guide, a command and its prerequisites may sit under neighboring headings. Include enough heading context to identify the applicable platform, especially when commands differ between systems.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What must happen before an assistant can search a handbook?**
 
@@ -2314,7 +2406,7 @@ Good chunks remain understandable on their own and trace back to an identifiable
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Index a small set of technical docs with stable source references.
 
@@ -2330,13 +2422,17 @@ Keep the column unit and the row label with the value. Otherwise even perfect re
 
 [Further reading · Sentence Transformers · Retrieve and re-rank](https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html)
 
+</details>
+
 <a id="s7-l2"></a>
 
-### 7.2 · Retrieval and reranking
+<details>
+<summary><strong>7.2 · Retrieval and reranking</strong></summary>
 
 A retriever produces candidate passages for a question. A reranker looks more carefully at the shortlist and orders it again. Earlier vector search supplies one way to find candidates; exact words, product codes or filters can supply other clues.
 
-**Work through this question.** A developer searches your guide for ‘E217 after changing my email’. One page names E217. Another talks about a stale profile but never prints the code. Which should you read?
+> **Scenario**  
+> A developer searches your guide for ‘E217 after changing my email’. One page names E217. Another talks about a stale profile but never prints the code. Which should you read?
 
 **Use two clues.** A word-based search rewards exact terms and can find the rare string E217. A meaning-based search embeds the whole question and may find ‘profile updates fail after identity changes’. Each clue is valuable. Either search can miss what the other sees.
 
@@ -2346,15 +2442,15 @@ A retriever produces candidate passages for a question. A reranker looks more ca
 
 Retrieval gives you candidates cheaply. Reranking spends more work comparing a few candidates carefully. The final context is the actual text the model can inspect. Debug a poor answer by finding the first step at which the supporting passage disappeared.
 
-**Worked example · Find the definition of an unfamiliar error**
+#### Worked example · Find the definition of an unfamiliar error
 
 1. For “Why does upload stop with E42?”, lexical search surfaces the error catalog because it contains E42. Dense search surfaces a troubleshooting guide that describes interrupted file transfers.
 2. Merge the two result lists by document ID. Apply the product-version constraint and score each remaining candidate against the full question.
 3. Select the catalog entry that defines E42 and the guide that gives the matching remedy. If the definition never appeared among candidates, expand or improve retrieval before adjusting the reranker.
 
-**Where this comes up.** A technical documentation assistant handles both exact API symbols and casual descriptions such as “the upload keeps freezing”. Test representative examples of each query type when tuning the shortlist size.
+**In practice.** A technical documentation assistant handles both exact API symbols and casual descriptions such as “the upload keeps freezing”. Test representative examples of each query type when tuning the shortlist size.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Why can one search miss the right document while another finds it?**
 
@@ -2374,7 +2470,7 @@ Inspect candidates before reranking and evidence after reranking to locate the s
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Compare lexical and vector retrieval on the same questions.
 
@@ -2390,13 +2486,17 @@ It never sees passage 18. Increase initial coverage or improve retrieval, measur
 
 [Further reading · Sentence Transformers · Retrieve and re-rank](https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html)
 
+</details>
+
 <a id="s7-l3"></a>
 
-### 7.3 · Grounding and RAG evaluation
+<details>
+<summary><strong>7.3 · Grounding and RAG evaluation</strong></summary>
 
 Grounding means that the supplied evidence supports what the assistant says. A citation gives a location where a reader can check. To evaluate a retrieval system, distinguish whether the right passage arrived from whether the answer used it correctly.
 
-**Work through this question.** Your assistant answers ‘Follow up after 24 hours’ and cites page 8. Page 8 really exists. Open it: it only explains how a reviewer gets assigned. What exactly went wrong?
+> **Scenario**  
+> Your assistant answers ‘Follow up after 24 hours’ and cites page 8. Page 8 really exists. Open it: it only explains how a reviewer gets assigned. What exactly went wrong?
 
 **Underline the claim and its evidence.** Write the answer as a testable claim: the policy specifies 24 hours. Look for words or facts on page 8 that support that deadline. A citation identifies a source. Grounding requires the source to support what the assistant actually asserts.
 
@@ -2406,15 +2506,15 @@ Grounding means that the supplied evidence supports what the assistant says. A c
 
 Build an evaluation set with the question, expected evidence, and acceptable answer. First check whether the evidence arrived. Then check whether the answer follows from it. This keeps a fluent sentence from hiding a broken retrieval step.
 
-**Worked example · Score a retrieval success and an answer failure**
+#### Worked example · Score a retrieval success and an answer failure
 
 1. Two passages together explain a refund rule. The top three results contain only one of them, so recall at 3 is 1 ÷ 2 = 0.5.
 2. The retrieved passage confirms eligibility within 14 days. If the assistant also promises a processing time of two days, the eligibility claim is supported and the processing-time claim is unsupported.
 3. A grounded reply states the eligibility condition with its citation and says the available passage gives no processing time. Record the retrieval miss separately from the unsupported assertion.
 
-**Where this comes up.** A service-desk assistant should be able to say that its copied policy omits a deadline. Track that outcome alongside accuracy on answerable questions so abstaining from everything cannot appear successful.
+**In practice.** A service-desk assistant should be able to say that its copied policy omits a deadline. Track that outcome alongside accuracy on answerable questions so abstaining from everything cannot appear successful.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How do you know whether an answer is supported by the retrieved text?**
 
@@ -2434,7 +2534,7 @@ Check whether evidence was found, whether it supports each claim, and how the as
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Create an evaluation set with answerable and unanswerable questions.
 
@@ -2450,25 +2550,25 @@ No. It may pass factual accuracy while failing grounding. Give credit only when 
 
 [Further reading · Sentence Transformers · Retrieve and re-rank](https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-8"></a>
 
-## 8. Agentic AI Fundamentals
+### 8. Agentic AI Fundamentals
 
 Build a bounded agent loop with clear tools, state, and stopping rules.
 
-- [8.1 From workflows to agents](#s8-l1)
-- [8.2 State and memory](#s8-l2)
-- [8.3 Single-agent reliability](#s8-l3)
-
 <a id="s8-l1"></a>
 
-### 8.1 · From workflows to agents
+<details>
+<summary><strong>8.1 · From workflows to agents</strong></summary>
 
 A tool is a function your application can run. A workflow follows steps selected by the programmer. An agent loop lets a model choose a next step from available actions after it sees what happened. Start with a single decision: can we answer now, or do we need one more lookup?
 
-**Work through this question.** A user asks ‘Can I follow up on T-17?’ If the ticket is waiting, you need the waiting policy. If it is already closed, looking up that policy wastes a call. Who decides what happens next?
+> **Scenario**  
+> A user asks ‘Can I follow up on T-17?’ If the ticket is waiting, you need the waiting policy. If it is already closed, looking up that policy wastes a call. Who decides what happens next?
 
 **Start with the fixed part.** Your program receives the question, offers a lookup tool, and validates the proposed ticket ID. The model proposes an action; Python executes it. The distinction matters because a sentence claiming to have looked up T-17 proves nothing.
 
@@ -2478,15 +2578,15 @@ A tool is a function your application can run. A workflow follows steps selected
 
 The agent consists of a model that proposes, code that validates and acts, a record of what happened, and a stopping rule. Remove the observation and the model loses its grounds for choosing the next action.
 
-**Worked example · Trace a support assistant’s first two decisions**
+#### Worked example · Trace a support assistant’s first two decisions
 
 1. A customer asks where order 42 is. The model proposes a lookup with order ID 42. The application checks that the signed-in customer owns the order.
 2. The lookup returns “dispatched” and a carrier reference. The assistant can now choose a carrier lookup because the initial record contains no delivery estimate.
 3. The carrier returns Friday. The assistant reports the estimate and finishes. If the carrier is unavailable, a call limit prevents an endless series of lookups.
 
-**Where this comes up.** A parcel tracker that always calls the same two endpoints is straightforward to implement as a workflow. A support inbox covers many request types, so choosing among a small set of permitted lookups can reduce the number of hard-coded branches.
+**In practice.** A parcel tracker that always calls the same two endpoints is straightforward to implement as a workflow. A support inbox covers many request types, so choosing among a small set of permitted lookups can reduce the number of hard-coded branches.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Who decides what the application does next?**
 
@@ -2506,7 +2606,7 @@ Point to the line in your design where the next action is chosen. That tells you
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Draw the control flow of an assistant and identify model decision points.
 
@@ -2522,13 +2622,17 @@ It lacks the policy. Supply that evidence beforehand in a fixed workflow, or giv
 
 [Further reading · Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
+</details>
+
 <a id="s8-l2"></a>
 
-### 8.2 · State and memory
+<details>
+<summary><strong>8.2 · State and memory</strong></summary>
 
 An individual model call sees only the information provided to it. The application must carry an unfinished task forward. State records where this run stands. Memory can preserve selected information across runs. Scope determines which user or conversation may use it.
 
-**Work through this question.** You ask about ticket T-17. The assistant asks which team owns it. You answer ‘Payments’. How does it know what ‘Payments’ refers to when the second message arrives?
+> **Scenario**  
+> You ask about ticket T-17. The assistant asks which team owns it. You answer ‘Payments’. How does it know what ‘Payments’ refers to when the second message arrives?
 
 **Give the conversation an address.** Create thread 42 and store the unresolved question and ticket ID in it. On the next request, load thread 42 for its owner and add team=Payments. This small record is state: information one step needs from another.
 
@@ -2538,15 +2642,15 @@ An individual model call sees only the information provided to it. The applicati
 
 State connects one decision to the next. A checkpoint makes a particular point recoverable. Longer-lived memory needs an owner and scope. Choosing the smallest appropriate scope makes agent behavior easier to predict.
 
-**Worked example · Resume a study session after a disconnect**
+#### Worked example · Resume a study session after a disconnect
 
 1. Save the thread ID, lesson ID, last completed exercise, and two remaining tool calls after loading a lesson.
 2. On reconnect, verify the user owns the thread and load that checkpoint. Continue at the next exercise with two calls remaining.
 3. When the exercise is complete, mark the run finished. Persist “prefers Python examples” separately if the learner chose to save that preference.
 
-**Where this comes up.** A tutoring app can resume an interrupted exercise without carrying a wrong answer into unrelated lessons. Keeping every chat turn forever also raises storage and privacy costs. Store the smallest useful record and give users control over durable preferences.
+**In practice.** A tutoring app can resume an interrupted exercise without carrying a wrong answer into unrelated lessons. Keeping every chat turn forever also raises storage and privacy costs. Store the smallest useful record and give users control over durable preferences.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What should an assistant remember after the page closes?**
 
@@ -2566,7 +2670,7 @@ For each piece of information, name its owner, lifetime, and the event that clea
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Resume a stopped agent run from a checkpoint.
 
@@ -2582,13 +2686,17 @@ No. Use an owner-scoped identifier and verify ownership on access so one convers
 
 [Further reading · Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
+</details>
+
 <a id="s8-l3"></a>
 
-### 8.3 · Single-agent reliability
+<details>
+<summary><strong>8.3 · Single-agent reliability</strong></summary>
 
 An agent can choose the right tool and still receive a timeout, an invalid argument or an ambiguous result. Reliability means deciding what the program should do in each case. Reads and writes deserve different treatment because repeating a write may change the world twice.
 
-**Work through this question.** An assistant sends a request to update a ticket. The connection drops before a reply arrives. Did the update happen? The honest answer is that the caller cannot tell yet.
+> **Scenario**  
+> An assistant sends a request to update a ticket. The connection drops before a reply arrives. Did the update happen? The honest answer is that the caller cannot tell yet.
 
 **Check the proposed action before sending.** A model might propose an unknown ticket, an invalid status, or a change the user never approved. Validate the arguments and permissions first. For an action requiring review, record the exact change and wait for a decision tied to it.
 
@@ -2598,15 +2706,15 @@ An agent can choose the right tool and still receive a timeout, an invalid argum
 
 Validation controls what can be attempted, approval records intent, and a stable operation ID helps recovery after an uncertain result. Together they turn model suggestions into actions with inspectable outcomes.
 
-**Worked example · Handle an uncertain booking response**
+#### Worked example · Handle an uncertain booking response
 
 1. The assistant shows the exact booking details and asks for approval. The user confirms, and the application records a request ID.
 2. The booking service receives the request but the response times out. Mark the outcome unknown and check the booking using the request ID.
 3. If a booking already exists, show it. If the provider supports idempotent retries, retry with the same ID. Without either guarantee, pause for reconciliation.
 
-**Where this comes up.** An appointment assistant can retry a read-only availability check after a brief delay. Creating an appointment needs stronger safeguards because an uncertain result can leave two slots reserved.
+**In practice.** An appointment assistant can retry a read-only availability check after a brief delay. Creating an appointment needs stronger safeguards because an uncertain result can leave two slots reserved.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What happens if a tool times out halfway through an action?**
 
@@ -2626,7 +2734,7 @@ Choose recovery based on what might already have happened in the external system
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Add a confirmation step and verify cancellation leaves state consistent.
 
@@ -2642,25 +2750,25 @@ Request review for the new action. The stored approval referred to specific argu
 
 [Further reading · Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-9"></a>
 
-## 9. Agent Frameworks & Orchestration
+### 9. Agent Frameworks & Orchestration
 
 Represent agent behavior as explicit nodes and edges that can be debugged.
 
-- [9.1 Graph orchestration](#s9-l1)
-- [9.2 Integrating tools with MCP](#s9-l2)
-- [9.3 Human-in-the-loop workflows](#s9-l3)
-
 <a id="s9-l1"></a>
 
-### 9.1 · Graph orchestration
+<details>
+<summary><strong>9.1 · Graph orchestration</strong></summary>
 
 Imagine drawing each operation in your agent loop as a box and each possible next step as a connecting line. This is a graph. A node performs work; an edge determines which node runs next. The state carries facts from one node to another.
 
-**Work through this question.** A reader asks, “Can I borrow Foundations?” Your catalogue contains two editions. Imagine stepping away from the conversation here. What must you write down so another librarian can pick up exactly where you stopped?
+> **Scenario**  
+> A reader asks, “Can I borrow Foundations?” Your catalogue contains two editions. Imagine stepping away from the conversation here. What must you write down so another librarian can pick up exactly where you stopped?
 
 **Draw the choices on paper.** Searching the title gives book IDs B7 and B9. Looking up availability now would require guessing which one the reader means. Write a rule for the number of matches. Zero leads to a miss, one leads to availability, and two or more leads to a question. Each box that performs work is a node. Each possible move between boxes is an edge.
 
@@ -2670,15 +2778,15 @@ Imagine drawing each operation in your agent loop as a box and each possible nex
 
 The search supplies evidence, the routing rule decides whether that evidence is sufficient, and the checkpoint carries it across turns. Trace the successful path as search → clarify → availability → answer. You have turned a vague instruction to “handle ambiguity” into a sequence you can inspect and test.
 
-**Worked example · Route a question with insufficient evidence**
+#### Worked example · Route a question with insufficient evidence
 
 1. Start with an empty source list and one search attempt left. The retrieval node records two documents and reduces the remaining attempts to zero.
 2. A check finds neither document answers the question. The conditional edge sees zero attempts and routes the run to ask for clarification.
 3. With a document that supports the answer, the same check routes to draft and finish. Each route can be tested with a small prepared state.
 
-**Where this comes up.** In a document assistant, a visible route for missing evidence makes a poor answer easier to investigate. A fixed three-step summarizer may need only three ordinary function calls.
+**In practice.** In a document assistant, a visible route for missing evidence makes a poor answer easier to investigate. A fixed three-step summarizer may need only three ordinary function calls.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How can you see every route a conversation might take?**
 
@@ -2698,7 +2806,7 @@ Describe one state update and one exit condition for every loop in the graph.
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Replace a hand-written loop with a small state graph.
 
@@ -2714,13 +2822,17 @@ The reader's intent is already resolved. Keep the chosen book ID and route the f
 
 [Further reading · LangGraph · Overview](https://docs.langchain.com/oss/python/langgraph/overview)
 
+</details>
+
 <a id="s9-l2"></a>
 
-### 9.2 · Integrating tools with MCP
+<details>
+<summary><strong>9.2 · Integrating tools with MCP</strong></summary>
 
 Your Python function is easy to call inside one process. A tool running elsewhere needs a shared language for discovery and requests. Model Context Protocol defines messages a client and server can exchange for this purpose. Permission checks still belong to the service executing the operation.
 
-**Work through this question.** Your agent knows how to talk to users. A separate library service owns the catalogue. How could the agent discover what this service can do without someone copying every tool definition into its prompt by hand?
+> **Scenario**  
+> Your agent knows how to talk to users. A separate library service owns the catalogue. How could the agent discover what this service can do without someone copying every tool definition into its prompt by hand?
 
 **Find out what is offered.** Treat the catalogue service like a desk with a menu. Your application opens a connection, negotiates protocol capabilities, and asks for the available tools. With the Model Context Protocol (MCP), your connecting component is the client and the catalogue component is the server. A listed tool called availability accepts a required string book_id.
 
@@ -2730,15 +2842,15 @@ Your Python function is easy to call inside one process. A tool running elsewher
 
 MCP standardizes the conversation between your application and a tool provider. Your agent still decides which tools to offer the model, checks each requested call, and determines what the returned evidence supports. Swapping the catalogue server leaves those responsibilities in place.
 
-**Worked example · Read a project ticket**
+#### Worked example · Read a project ticket
 
 1. A connected ticket service advertises a read-only search tool that accepts a project key and query text.
 2. For “find the mobile layout ticket,” the client submits the permitted project key and search phrase. The server checks the caller’s project access.
 3. If one ticket matches, summarize its title and include its ID. For zero matches, try a broader phrase within the search budget. For denied access, explain the limitation.
 
-**Where this comes up.** A team can integrate several ticket providers through a consistent tool-discovery flow. Each provider can still have different field names, permissions, and error behavior, so test those contracts individually.
+**In practice.** A team can integrate several ticket providers through a consistent tool-discovery flow. Each provider can still have different field names, permissions, and error behavior, so test those contracts individually.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How does an assistant learn what a connected tool accepts?**
 
@@ -2758,7 +2870,7 @@ A tool description explains usage. Actual access depends on the authenticated ca
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Use a read-only MCP tool in a controlled workflow.
 
@@ -2774,13 +2886,17 @@ The value satisfied the structural requirement of being a string. The lookup fai
 
 [Further reading · LangGraph · Overview](https://docs.langchain.com/oss/python/langgraph/overview)
 
+</details>
+
 <a id="s9-l3"></a>
 
-### 9.3 · Human-in-the-loop workflows
+<details>
+<summary><strong>9.3 · Human-in-the-loop workflows</strong></summary>
 
 Some actions need a person’s decision before execution. A review step pauses the run, stores exactly what was proposed, and resumes after a response. The stored state matters because approvals can arrive after the worker has restarted.
 
-**Work through this question.** A library assistant can prepare a reservation. A reader must see which edition and branch it picked before a copy is held. What happens if the reader taps Approve twice on a slow phone?
+> **Scenario**  
+> A library assistant can prepare a reservation. A reader must see which edition and branch it picked before a copy is held. What happens if the reader taps Approve twice on a slow phone?
 
 **Freeze the proposed action.** The agent prepares request R18 for book B9 at East branch. Save R18, the reader ID, book ID, branch, proposal version, and state awaiting_review. Show those values to the reader. Pausing at this boundary is an interrupt. A durable record lets the reader return tomorrow and review the same proposal.
 
@@ -2790,15 +2906,15 @@ Some actions need a person’s decision before execution. A review step pauses t
 
 The checkpoint preserves what was proposed. Approval records who accepted that exact version. A stable operation key protects the side effect during retries. The audit trail links proposal R18, its reviewer, and hold H4, so you can reconstruct what occurred after a network failure.
 
-**Worked example · Approve a support follow-up once**
+#### Worked example · Approve a support follow-up once
 
 1. Save a draft email and recipient as proposal P7. Display those saved values with Approve and Cancel controls.
 2. On approval, verify the reviewer and atomically move P7 from pending to approved. A repeated click sees the existing status.
 3. Deliver using P7 as an idempotency key if the mail provider supports it. Record the provider result. If delivery is uncertain and deduplication is unavailable, reconcile before sending again.
 
-**Where this comes up.** A customer-care lead may approve a message from a phone hours after it was drafted. A durable proposal keeps review and execution tied together across browser sessions and worker restarts.
+**In practice.** A customer-care lead may approve a message from a phone hours after it was drafted. A durable proposal keeps review and execution tied together across browser sessions and worker restarts.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How can an approval stay valid after a restart?**
 
@@ -2818,7 +2934,7 @@ Persist what was reviewed, who approved it, and how the resulting action was ide
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Add a review step and verify a resumed request runs the approved action once.
 
@@ -2834,25 +2950,25 @@ Only if the receiving service honors the key. The outcome is currently unknown. 
 
 [Further reading · LangGraph · Overview](https://docs.langchain.com/oss/python/langgraph/overview)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-10"></a>
 
-## 10. Advanced Agentic Systems
+### 10. Advanced Agentic Systems
 
 Compose specialized steps and measure which complexity pays off.
 
-- [10.1 Planning and decomposition](#s10-l1)
-- [10.2 Multi-agent collaboration](#s10-l2)
-- [10.3 Evaluation harnesses](#s10-l3)
-
 <a id="s10-l1"></a>
 
-### 10.1 · Planning and decomposition
+<details>
+<summary><strong>10.1 · Planning and decomposition</strong></summary>
 
 A broad request such as ‘prepare a report’ contains smaller jobs. Planning turns it into steps with inputs, outputs and dependencies. A useful plan lets you see which work can proceed and which work must wait for evidence.
 
-**Work through this question.** A reader asks, “Find me an available beginner Python book at East branch and explain why you picked it.” Which parts of that request can you answer from a description, and which require a live lookup?
+> **Scenario**  
+> A reader asks, “Find me an available beginner Python book at East branch and explain why you picked it.” Which parts of that request can you answer from a description, and which require a live lookup?
 
 **Name the evidence each step must produce.** Split the task into search, availability, and explanation. Search returns candidates B7 and B9 with descriptions. Availability needs book IDs and the branch. Explanation needs a suitable available book and the passage describing its level. A plan becomes executable when every step names its inputs and the evidence it must return.
 
@@ -2862,15 +2978,15 @@ A broad request such as ‘prepare a report’ contains smaller jobs. Planning t
 
 Planning exposes the dependencies behind a multi-part request. A budget prevents the plan from growing indefinitely. Compare this planner with a fixed search-and-check workflow on the same five tasks and count both successful answers and calls. For routine requests, the simpler workflow may already do the job.
 
-**Worked example · Compare two onboarding guides**
+#### Worked example · Compare two onboarding guides
 
 1. Plan to fetch both guide versions, extract their setup requirements, then compare corresponding requirements.
 2. The first fetch succeeds. The second version is missing. Spend the one available recovery attempt checking the document catalog for a renamed copy.
 3. If the catalog finds it, resume extraction. Otherwise report the verified requirements from the first guide and identify the missing version. A comparison needs evidence from both.
 
-**Where this comes up.** A research assistant can benefit from explicit dependencies when findings from one document determine which source to inspect next. For a fixed recurring report, a static sequence often costs fewer calls.
+**In practice.** A research assistant can benefit from explicit dependencies when findings from one document determine which source to inspect next. For a fixed recurring report, a static sequence often costs fewer calls.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How do you break a broad goal into steps you can verify?**
 
@@ -2890,7 +3006,7 @@ A good plan says what evidence completes a step and what ends the attempt.
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Compare a planned workflow against a simple baseline on five tasks.
 
@@ -2906,13 +3022,17 @@ The ID supplies the input to availability, and the reader does not ask about sui
 
 [Further reading · Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
+</details>
+
 <a id="s10-l2"></a>
 
-### 10.2 · Multi-agent collaboration
+<details>
+<summary><strong>10.2 · Multi-agent collaboration</strong></summary>
 
 Multiple agents are useful when distinct roles need different tools, evidence or review responsibilities. A handoff transfers enough state for the next role to act. Without that contract, splitting the job adds conversation without improving the result.
 
-**Work through this question.** One assistant retrieves library records; another writes short recommendations. Would adding this second role actually help? Follow one handoff and see exactly where the answer could improve or get worse.
+> **Scenario**  
+> One assistant retrieves library records; another writes short recommendations. Would adding this second role actually help? Follow one handoff and see exactly where the answer could improve or get worse.
 
 **Define what the second role needs.** For “Recommend an available introductory book,” the retriever finds B7, description 'first course in Python', East branch, and two available copies. If it hands off only the phrase 'B7 looks good', the writer has lost the reason and the branch. Pass a structured record with book ID, description, branch, count, and source ID.
 
@@ -2922,15 +3042,15 @@ Multiple agents are useful when distinct roles need different tools, evidence or
 
 Delegation changes the flow of information and the cost of making a decision. Introduce a separate role when you can specify its inputs, output, responsibility, and measurable contribution. Rerun the single-agent baseline whenever you change the split.
 
-**Worked example · Review a document answer using two roles**
+#### Worked example · Review a document answer using two roles
 
 1. A researcher returns a draft claim with document ID D4 and a paragraph reference. The reviewer receives the original question, the claim, and the referenced passage.
 2. The reviewer flags a date missing from D4. The coordinator allows one revision, and the researcher removes the unsupported date.
 3. Compare this design with a single agent on the same question set. Count supported claims, elapsed time, and calls. Keep the extra review when the measured improvement justifies the cost.
 
-**Where this comes up.** A release-note assistant may benefit from a reviewer who checks every version number against a source. Separate roles alone do not guarantee independent judgment, especially when both workers share the same model and evidence.
+**In practice.** A release-note assistant may benefit from a reviewer who checks every version number against a source. Separate roles alone do not guarantee independent judgment, especially when both workers share the same model and evidence.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **When does a second agent earn its place?**
 
@@ -2950,7 +3070,7 @@ Give each role a measurable responsibility and measure the value of its handoff.
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Build a two-role workflow and compare it with a single-agent baseline.
 
@@ -2966,13 +3086,17 @@ Put a handoff limit and a missing-evidence route in the coordinator. A role can 
 
 [Further reading · Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
+</details>
+
 <a id="s10-l3"></a>
 
-### 10.3 · Evaluation harnesses
+<details>
+<summary><strong>10.3 · Evaluation harnesses</strong></summary>
 
 An evaluation harness runs a collection of cases, records what the agent did, and checks the result against expectations. The expected outcome can include an action, an answer, or a decision to ask for clarification. This makes design changes measurable.
 
-**Work through this question.** You changed a prompt and the first demo answer sounds better. Before calling it an improvement, can you tell whether the agent still looks up the right edition and handles a missing ID?
+> **Scenario**  
+> You changed a prompt and the first demo answer sounds better. Before calling it an improvement, can you tell whether the agent still looks up the right edition and handles a missing ID?
 
 **Turn expectations into observable facts.** Create case C1 with question 'Is B9 at East?' and a fake catalogue returning three copies. Specify that the trace must contain a lookup of B9 at East and that the answer must report three there. For C2, ask about an ambiguous title. Expect a clarification and zero availability lookups. Write the expectations before running the new prompt.
 
@@ -2982,15 +3106,15 @@ An evaluation harness runs a collection of cases, records what the agent did, an
 
 An evaluation harness is the repeatable path from known inputs to recorded actions and checked outcomes. It turns a pleasing demo into inspectable evidence. Fixtures isolate loop mechanics; live-model runs test whether the model makes the intended choices.
 
-**Worked example · Score an appointment assistant**
+#### Worked example · Score an appointment assistant
 
 1. Create three cases covering an available slot, an unavailable slot, and a user who cancels before approval. Reset the fake calendar before every case.
 2. For the first case, check that exactly one appointment was created in the requested slot. For cancellation, check that the calendar is unchanged. Accept equivalent wording in the final answer.
 3. After changing the prompt, run the same fixtures. If cancellation now creates a record, inspect the trace to locate the first write and the missing approval decision.
 
-**Where this comes up.** A team might accept slightly slower answers if a new version eliminates incorrect bookings. Compare task completion and harmful side effects alongside latency and cost, using the same cases for both versions.
+**In practice.** A team might accept slightly slower answers if a new version eliminates incorrect bookings. Compare task completion and harmful side effects alongside latency and cost, using the same cases for both versions.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How do you tell whether changing a prompt broke a working task?**
 
@@ -3010,7 +3134,7 @@ Evaluate the final state the user cares about and keep enough trace detail to ex
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Create a regression suite with expected tool calls and end states.
 
@@ -3026,25 +3150,25 @@ If the order does not affect safety, cost limits, or correctness, test the requi
 
 [Further reading · Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-11"></a>
 
-## 11. AI Backend Engineering
+### 11. AI Backend Engineering
 
 Serve agent capabilities behind APIs that support persistent sessions and streaming.
 
-- [11.1 Agent APIs](#s11-l1)
-- [11.2 Data and background work](#s11-l2)
-- [11.3 Integration testing](#s11-l3)
-
 <a id="s11-l1"></a>
 
-### 11.1 · Agent APIs
+<details>
+<summary><strong>11.1 · Agent APIs</strong></summary>
 
 An API is the contract between your frontend and your agent service. One user request may cause several tool calls before the answer is ready. Give the run an identity so the UI can display its progress, result or failure accurately.
 
-**Work through this question.** Your Angular component shows a spinner for 14 seconds, then a paragraph appears. The backend was busy the whole time. How could the screen show meaningful progress without inventing it?
+> **Scenario**  
+> Your Angular component shows a spinner for 14 seconds, then a paragraph appears. The backend was busy the whole time. How could the screen show meaningful progress without inventing it?
 
 **Give the run an identity.** A request creates run R4. The server validates the input and returns the run ID. That ID lets the client ask about the same work later, even if the user navigates away. The server owns the actual run state.
 
@@ -3054,15 +3178,15 @@ An API is the contract between your frontend and your agent service. One user re
 
 The backend runs the agent. The API describes requests, events and errors. Your Angular UI renders that contract. Logging a run ID at both ends lets you follow one slow interaction across the boundary.
 
-**Worked example · Display a long-running answer**
+#### Worked example · Display a long-running answer
 
 1. The Angular client posts a question. The service accepts it and returns run R12. The UI creates a pending message for R12.
 2. A stream supplies a tool_started event, two text_delta events, and a completed event. Render tool activity separately, append the deltas in order, and replace the spinner on completion.
 3. If the stream disconnects, look up R12 before offering to restart. A completed answer may already exist. A Cancel button can send a distinct request to stop the run.
 
-**Where this comes up.** A helpdesk operator benefits from seeing retrieval activity while waiting for a final answer. A simple single-record lookup can return one JSON response and avoid stream reconnection complexity.
+**In practice.** A helpdesk operator benefits from seeing retrieval activity while waiting for a final answer. A simple single-record lookup can return one JSON response and avoid stream reconnection complexity.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What should an Angular interface receive while an agent is working?**
 
@@ -3082,7 +3206,7 @@ Model the lifecycle of the run separately from the lifecycle of the browser conn
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Stream tool events to an Angular client and handle cancellation.
 
@@ -3098,13 +3222,17 @@ Use the run and sequence together to recognize the duplicate. The displayed stat
 
 [Further reading · FastAPI · Tutorial](https://fastapi.tiangolo.com/tutorial/)
 
+</details>
+
 <a id="s11-l2"></a>
 
-### 11.2 · Data and background work
+<details>
+<summary><strong>11.2 · Data and background work</strong></summary>
 
 A background job continues independently of the request that started it. A queue tells a worker what to process; a database records the durable outcome. Keeping the job identity stable lets the client reconnect without accidentally creating another job.
 
-**Work through this question.** A report takes two minutes. The user refreshes after ten seconds and presses Generate again. How do you avoid producing two different reports for the same request?
+> **Scenario**  
+> A report takes two minutes. The user refreshes after ten seconds and presses Generate again. How do you avoid producing two different reports for the same request?
 
 **Create a durable job record.** Assign the request a stable key K9 and create job J2 in a database with a uniqueness constraint for the owner and key. A retry with K9 finds J2. PostgreSQL can store this authoritative state even after a process restarts.
 
@@ -3114,15 +3242,15 @@ A background job continues independently of the request that started it. A queue
 
 The database answers what is true, the queue coordinates work, and the worker controls what happens on replay. Keeping these responsibilities visible lets you restart work without losing identity or duplicating effects.
 
-**Worked example · Retry an interrupted document import**
+#### Worked example · Retry an interrupted document import
 
 1. Create job J8 for document version V2. Record the job and arrange reliable queue delivery, for example by writing a pending outbox record in the same transaction.
 2. The worker chunks V2 and saves embeddings keyed by document version and chunk number. It stops before acknowledging J8.
 3. A second worker receives J8 and checks persisted progress. It reuses or replaces the same chunk records and marks J8 complete after all expected chunks are present.
 
-**Where this comes up.** Indexing uploaded manuals may take longer than an HTTP request. The user can close the tab and return to the job later. Keeping the database authoritative also lets the cache expire without losing the import result.
+**In practice.** Indexing uploaded manuals may take longer than an HTTP request. The user can close the tab and return to the job later. Keeping the database authoritative also lets the cache expire without losing the import result.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How can a job survive the worker that started it?**
 
@@ -3142,7 +3270,7 @@ Assume delivery can repeat and choose stable identities for the effects a job cr
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Persist job state and safely retry a failed request.
 
@@ -3158,13 +3286,17 @@ Read the authoritative record using the same key. Cache expiry says the cached c
 
 [Further reading · FastAPI · Tutorial](https://fastapi.tiangolo.com/tutorial/)
 
+</details>
+
 <a id="s11-l3"></a>
 
-### 11.3 · Integration testing
+<details>
+<summary><strong>11.3 · Integration testing</strong></summary>
 
 A unit test checks one part under controlled conditions. An integration test follows data across the boundary between parts. This catches mismatches such as the server emitting a failure event that the UI never recognizes.
 
-**Work through this question.** Your Angular unit tests and Python unit tests pass, but a failed tool leaves the real screen spinning. Both sides work alone. What assumption did they make about each other?
+> **Scenario**  
+> Your Angular unit tests and Python unit tests pass, but a failed tool leaves the real screen spinning. Both sides work alone. What assumption did they make about each other?
 
 **Follow one run across the boundary.** Start the real application route with a test model that always asks for lookup_ticket. Supply a predictable tool result. Collect the emitted events and feed them to the client handler. Assert that the UI ends in the completed state.
 
@@ -3174,15 +3306,15 @@ A unit test checks one part under controlled conditions. An integration test fol
 
 Use repeatable fakes at the expensive model or tool boundary. Keep the real contract under test, compare its events with the visible outcome, then run a smaller set with a live model to check behavior the fake cannot reproduce.
 
-**Worked example · Reproduce a spinner that never finishes**
+#### Worked example · Reproduce a spinner that never finishes
 
 1. Configure the model double to request one lookup and make the tool return a timeout. Send a normal question through the real service endpoint.
 2. Capture the emitted events. Assert that the run ends with a documented failure event containing the run ID, and that the saved state records failure.
 3. Feed the captured events to the frontend event handler and assert that the loading state clears. Repeat with a successful response and a simulated disconnect.
 
-**Where this comes up.** A real provider might take seconds and return different wording on every run. Deterministic integration tests give fast feedback on the UI contract, while a smaller provider-backed suite checks compatibility and quality.
+**In practice.** A real provider might take seconds and return different wording on every run. Deterministic integration tests give fast feedback on the UI contract, while a smaller provider-backed suite checks compatibility and quality.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How do you test a changing model behind a stable frontend contract?**
 
@@ -3202,7 +3334,7 @@ Control unpredictable dependencies and exercise the actual boundary where your c
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Test a normal run, a failed tool call, and a client disconnect.
 
@@ -3218,25 +3350,25 @@ Add malformed arguments and check validation, trace, and user-visible outcome. T
 
 [Further reading · FastAPI · Tutorial](https://fastapi.tiangolo.com/tutorial/)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-12"></a>
 
-## 12. Production AI Engineering
+### 12. Production AI Engineering
 
 Deploy and operate AI features under measurable quality and reliability targets.
 
-- [12.1 Deployment and observability](#s12-l1)
-- [12.2 Reliability and access controls](#s12-l2)
-- [12.3 Cost and quality monitoring](#s12-l3)
-
 <a id="s12-l1"></a>
 
-### 12.1 · Deployment and observability
+<details>
+<summary><strong>12.1 · Deployment and observability</strong></summary>
 
 Deployment makes a particular version available to users. Observability gives you evidence about its behavior after release. A trace groups the timed operations for one request so a slow answer can be followed back to its cause.
 
-**Work through this question.** Version 2 takes six seconds to answer a library question that used to take two. The total time tells you that something changed. Where would you look first?
+> **Scenario**  
+> Version 2 takes six seconds to answer a library question that used to take two. The total time tells you that something changed. Where would you look first?
 
 **Name the exact build.** Record the application version, prompt version, model identifier, and retrieval configuration. If only the code version is known, changing the prompt or index can silently change the result of a rollback.
 
@@ -3246,15 +3378,15 @@ Deployment makes a particular version available to users. Observability gives yo
 
 Package a reproducible build, expose it gradually, and record what each run actually did. A deployment becomes a testable change when you can compare outcomes and restore the prior configuration.
 
-**Worked example · Read one slow request trace**
+#### Worked example · Read one slow request trace
 
 1. A sequential test request takes 4 seconds. Its retrieval span lasts 0.3 seconds, the model span lasts 3.5 seconds, and the response takes the remaining 0.2 seconds.
 2. Compare several traces with the previous release under the same workload. Slow model spans started when the prompt began including entire documents.
 3. Roll back the prompt configuration, measure again, then test a smaller context on the evaluation set before promoting a revised version.
 
-**Where this comes up.** A staged rollout exposes a release to a small portion of traffic first. That limits the impact of a regression, though sparse traffic means a rare failure may need targeted tests to detect it.
+**In practice.** A staged rollout exposes a release to a small portion of traffic first. That limits the impact of a regression, though sparse traffic means a rare failure may need targeted tests to detect it.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Which part of an AI request made the new release slow?**
 
@@ -3274,7 +3406,7 @@ Tie every trace to a release and time each major dependency separately.
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Deploy a versioned build and verify a dashboard captures a controlled failure.
 
@@ -3290,13 +3422,17 @@ Check the number of calls and their sequence. Two ordinary generation calls can 
 
 [Further reading · OpenTelemetry · Observability primer](https://opentelemetry.io/docs/concepts/observability-primer/)
 
+</details>
+
 <a id="s12-l2"></a>
 
-### 12.2 · Reliability and access controls
+<details>
+<summary><strong>12.2 · Reliability and access controls</strong></summary>
 
 An agent can propose an action for any ID it sees. Authorization decides whether this user may actually perform that action on this record. The decision must happen before private results are returned to the model.
 
-**Work through this question.** A library assistant is allowed to read your reservations. Someone else’s reservation has a perfectly valid-looking ID. How does the program know whether that record belongs in the answer?
+> **Scenario**  
+> A library assistant is allowed to read your reservations. Someone else’s reservation has a perfectly valid-looking ID. How does the program know whether that record belongs in the answer?
 
 **Identify the caller at the boundary.** The server derives the user identity from the verified session. A reservation number or user ID supplied in model arguments is input, not proof of ownership. Scope the database lookup to the caller as well as the reservation.
 
@@ -3306,15 +3442,15 @@ An agent can propose an action for any ID it sees. Authorization decides whether
 
 The model selects a proposed action. Your application decides whether that action is allowed, filters data before returning it, and leaves a trace you can review. Permissions belong at the tool boundary even if the interface hides the button.
 
-**Worked example · Keep two project workspaces separate**
+#### Worked example · Keep two project workspaces separate
 
 1. Create two test workspaces with synthetic documents and a reader who belongs only to the first. Run a search scoped by the authenticated identity.
 2. Assert that citations and retrieved chunks belong to the first workspace. Request a known document ID from the second workspace and verify the service denies access.
 3. Place an instruction-like sentence in a permitted document and verify that reading it cannot add tools, change identity, or approve a write.
 
-**Where this comes up.** A helpdesk assistant may serve several organizations from one backend. Applying the tenant restriction in retrieval and again on direct document access prevents a copied ID from bypassing the intended boundary.
+**In practice.** A helpdesk assistant may serve several organizations from one backend. Applying the tenant restriction in retrieval and again on direct document access prevents a copied ID from bypassing the intended boundary.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Which part of an agent decides whether a user may read a record?**
 
@@ -3334,7 +3470,7 @@ Use identity and policy to authorize every action, including follow-up reads.
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Test that untrusted retrieved text cannot authorize a privileged action.
 
@@ -3350,13 +3486,17 @@ Only if the result is explicitly shareable across those users. Scope private cac
 
 [Further reading · OpenTelemetry · Observability primer](https://opentelemetry.io/docs/concepts/observability-primer/)
 
+</details>
+
 <a id="s12-l3"></a>
 
-### 12.3 · Cost and quality monitoring
+<details>
+<summary><strong>12.3 · Cost and quality monitoring</strong></summary>
 
 Cost per request, cost per successful task and slow-user latency answer different operational questions. Start with a repeatable workload and a clear definition of success, then compare versions under the same conditions.
 
-**Work through this question.** A change cuts the average cost per answer in half. Before celebrating, ask what it costs to finish one user task correctly. A cheap wrong answer still leaves the task open.
+> **Scenario**  
+> A change cuts the average cost per answer in half. Before celebrating, ask what it costs to finish one user task correctly. A cheap wrong answer still leaves the task open.
 
 **Define the unit.** Run the same 100 tasks on two versions. Suppose A costs 100 cost units and solves 90. B costs 50 and solves 40. A costs about 1.11 units per success; B costs 1.25. Counting requests alone hides the quality loss.
 
@@ -3366,15 +3506,15 @@ Cost per request, cost per successful task and slow-user latency answer differen
 
 Costs describe resources; outcomes describe value; tail latency describes the experience of slower users. Measuring all three on the same workload turns a cost-saving idea into a defensible engineering decision.
 
-**Worked example · Compare two context budgets on the same workload**
+#### Worked example · Compare two context budgets on the same workload
 
 1. In a hypothetical replay of 100 requests, the baseline costs ₹120 and completes 90 tasks. That is roughly ₹1.33 per successful task.
 2. A smaller context costs ₹96 and completes 80 tasks, or ₹1.20 per success. Inspect the ten additional failures and compare p95 latency for both versions.
 3. If the release requires at least 88 successful tasks on this set, the cheaper variant misses the gate. Test selective trimming on easy requests before replaying the evaluation.
 
-**Where this comes up.** A support assistant may answer a short FAQ from one passage while a cross-document comparison needs several. Route by evidence needs and monitor each group so an average cannot hide a drop on complex questions.
+**In practice.** A support assistant may answer a short FAQ from one passage while a cross-document comparison needs several. Route by evidence needs and monitor each group so an average cannot hide a drop on complex questions.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **When is a cheaper response still a good answer?**
 
@@ -3394,7 +3534,7 @@ Compare changes on the same workload and define the minimum acceptable quality i
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Compare p95 latency and cost before and after a controlled change.
 
@@ -3410,25 +3550,25 @@ Break results down by case type. The same aggregate can hide a systematic failur
 
 [Further reading · OpenTelemetry · Observability primer](https://opentelemetry.io/docs/concepts/observability-primer/)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="stage-13"></a>
 
-## 13. Portfolio & Career Preparation
+### 13. Portfolio & Career Preparation
 
 Package finished projects into demos you can explain and defend.
 
-- [13.1 Portfolio case studies](#s13-l1)
-- [13.2 Agentic AI system design](#s13-l2)
-- [13.3 Interview practice](#s13-l3)
-
 <a id="s13-l1"></a>
 
-### 13.1 · Portfolio case studies
+<details>
+<summary><strong>13.1 · Portfolio case studies</strong></summary>
 
 A portfolio case study explains one user problem, the choice you made, and the evidence that the choice helped. Use a project you actually ran. A reproducible small result gives an interviewer a concrete decision to examine.
 
-**Work through this question.** You have two screenshots of a working assistant. An interviewer asks how you know your design helped. Which artifact would let them check your answer?
+> **Scenario**  
+> You have two screenshots of a working assistant. An interviewer asks how you know your design helped. Which artifact would let them check your answer?
 
 **State the user problem in observable terms.** Choose one claim, such as ‘a reader can locate the correct edition’. Define success before changing the system: return the correct ID, or ask for clarification when the title matches multiple editions.
 
@@ -3438,15 +3578,15 @@ A portfolio case study explains one user problem, the choice you made, and the e
 
 A strong case study connects a real need to a design decision, then to evidence and limits. Your screenshots show the experience; your tests and traces explain why it works.
 
-**Worked example · Write up a retrieval experiment**
+#### Worked example · Write up a retrieval experiment
 
 1. Define the task as finding the supporting paragraph for a helpdesk question. Build a keyword baseline and freeze 20 labeled questions before comparing alternatives.
 2. Suppose keyword retrieval finds the paragraph in its top three on 12 questions and hybrid retrieval on 15. Report 12/20 and 15/20, together with latency and the retrieval settings.
 3. Include one changed result and one remaining failure, anonymize the documents, and publish the command that replays the same fixture. Describe the small sample as a limitation.
 
-**Where this comes up.** An interviewer reviewing a search demo can inspect a specific ranking error and ask how you diagnosed it. A screenshot of a fluent answer alone gives them little evidence about retrieval quality.
+**In practice.** An interviewer reviewing a search demo can inspect a specific ranking error and ask how you diagnosed it. A screenshot of a fluent answer alone gives them little evidence about retrieval quality.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **What makes a project result believable to someone who did not build it?**
 
@@ -3466,7 +3606,7 @@ Make each important claim traceable to an input, measurement, or implementation 
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Write a case study for a retrieval or agent project with concrete metrics.
 
@@ -3482,13 +3622,17 @@ Call it a development-set result. Evaluate fresh cases before claiming the chang
 
 [Further reading · Google · Rules of machine learning](https://developers.google.com/machine-learning/guides/rules-of-ml)
 
+</details>
+
 <a id="s13-l2"></a>
 
-### 13.2 · Agentic AI system design
+<details>
+<summary><strong>13.2 · Agentic AI system design</strong></summary>
 
 System design begins by defining who uses the agent, what it may do, and how success will be measured. Only then can you decide which tools, data stores and model calls are necessary. Trace one representative request before drawing the architecture.
 
-**Work through this question.** An interviewer asks you to design a support agent. Drawing ten boxes immediately commits you to ten decisions. What is the smallest question that changes the whole design?
+> **Scenario**  
+> An interviewer asks you to design a support agent. Drawing ten boxes immediately commits you to ten decisions. What is the smallest question that changes the whole design?
 
 **Clarify what the agent may do.** Ask whether users only read ticket status or may close tickets. Reads need fresh scoped data; writes additionally need permission, approval where appropriate, and duplicate-action handling. One answer changes both architecture and evaluation.
 
@@ -3498,15 +3642,15 @@ System design begins by defining who uses the agent, what it may do, and how suc
 
 Requirements select the permitted actions. The example request selects the data flow. Measurements identify which changes are worth adding. This reasoning remains useful when an interviewer changes a constraint halfway through.
 
-**Worked example · Design a cited answer under a time budget**
+#### Worked example · Design a cited answer under a time budget
 
 1. Assume employees ask about an internal manual, must see citations, and expect most answers within three seconds. Clarify how permission changes and revised pages reach the search index.
 2. Sketch an authenticated request, permission-filtered search, passage selection, answer generation, and citation rendering. Define what happens when no supporting passage is found.
 3. Budget 0.5 seconds for retrieval, 2 seconds for generation, and 0.5 seconds for other work. Treat these as engineering targets and measure the end-to-end percentile under realistic load.
 
-**Where this comes up.** If document changes must appear within minutes, a nightly rebuild will miss the requirement. Incremental indexing improves freshness but introduces update tracking and recovery work.
+**In practice.** If document changes must appear within minutes, a nightly rebuild will miss the requirement. Incremental indexing improves freshness but introduces update tracking and recovery work.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **Where do you start when asked to design an internal knowledge assistant?**
 
@@ -3526,7 +3670,7 @@ Tie every major component to a stated requirement and a testable outcome.
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Walk through an architecture under a latency and cost budget.
 
@@ -3542,13 +3686,17 @@ Only if their inputs are independent and they actually run concurrently. If the 
 
 [Further reading · Google · Rules of machine learning](https://developers.google.com/machine-learning/guides/rules-of-ml)
 
+</details>
+
 <a id="s13-l3"></a>
 
-### 13.3 · Interview practice
+<details>
+<summary><strong>13.3 · Interview practice</strong></summary>
 
 An interview combines technical knowledge with evidence of your own judgment. Start with one real failure from your project, follow the wrong value to the first broken step, and explain the change that fixed it.
 
-**Work through this question.** You say ‘I improved retrieval’. The interviewer asks, ‘Show me one query that used to fail.’ If you can trace that single query from input to outcome, you can explain the project under follow-up questions.
+> **Scenario**  
+> You say ‘I improved retrieval’. The interviewer asks, ‘Show me one query that used to fail.’ If you can trace that single query from input to outcome, you can explain the project under follow-up questions.
 
 **Reconstruct the failure.** Use a concrete query from a fictional test catalog. ‘Foundations, paperback’ once selected a hardback. Record the input, the candidate IDs, the chosen ID, and the final answer. The first wrong value shows where your investigation began.
 
@@ -3558,15 +3706,15 @@ An interview combines technical knowledge with evidence of your own judgment. St
 
 Your interview story now has a user goal, a failing trace, a causal explanation, a code change and evidence. You can defend each link without memorizing a speech.
 
-**Worked example · Rehearse diagnosing an unsupported answer**
+#### Worked example · Rehearse diagnosing an unsupported answer
 
 1. Describe a query whose answer quoted an outdated policy. Trace the top retrieved passages and check whether the current policy reached the model.
 2. If only an obsolete passage was retrieved, test a version filter on the failing query and on other known queries. Explain why a prompt edit would leave the retrieval error in place.
 3. Show how rankings and supported-answer counts changed. Mention a failure that still remains and the next experiment you would run if given more time.
 
-**Where this comes up.** For a frontend-to-AI transition, connect familiar debugging skills to the new system. Following a UI event through an API into a retrieval trace demonstrates the same discipline as tracing an Angular rendering issue through service state.
+**In practice.** For a frontend-to-AI transition, connect familiar debugging skills to the new system. Following a UI event through an API into a retrieval trace demonstrates the same discipline as tracing an Angular rendering issue through service state.
 
-<details><summary>Theory, terminology, and a second explanation</summary>
+<details><summary>Concepts and terminology</summary>
 
 **How do you explain a debugging decision under interview pressure?**
 
@@ -3586,7 +3734,7 @@ Rehearse one real decision deeply enough to explain the evidence, the alternativ
 
 </details>
 
-**Practice**
+#### Try it yourself
 
 - Record a short demo and rehearse explaining the hardest engineering trade-off.
 
@@ -3602,7 +3750,9 @@ Explain when each helps. A required edition is a hard constraint when reliable m
 
 [Further reading · Google · Rules of machine learning](https://developers.google.com/machine-learning/guides/rules-of-ml)
 
-[Back to the reading map](#reading-map)
+</details>
+
+[↑ Chapter guide](#reading-map)
 
 <a id="ticket-case"></a>
 
