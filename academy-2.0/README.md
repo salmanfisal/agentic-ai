@@ -7,6 +7,7 @@ A build-first course for software developers. Start by using an existing languag
 - [Stage 1, Lesson 1: How an LLM works](#stage-1-lesson-1-how-an-llm-works)
 - [Stage 1, Lesson 2: Tokenization (up next)](#stage-1-lesson-2-tokenization)
 - [Course roadmap](#course-roadmap)
+- [Optional labs: From chat demo to production agent](#optional-labs-from-chat-demo-to-production-agent)
 
 ## Stage 1, Lesson 1: How an LLM works
 
@@ -106,5 +107,45 @@ The roadmap below shows the order of study. Only lessons with teaching material 
 | 8 | Evaluation, security, and optimization |
 | 9 | Fine-tuning and model engineering |
 | 10 | Capstone projects and interview preparation |
+
+## Optional labs: From chat demo to production agent
+
+These six labs extend the fictional `DEMO-42` SIP assistant from Lesson 1. Start after your first read-only tool call works. Keep one app and add one capability at a time. Use synthetic plans, transcripts, and events only. These are build exercises, not prerequisites for Lesson 2.
+
+### 1. Streaming chat in Angular (Stages 1 and 4)
+
+A tool call may take longer than a text reply. Give the user a useful status while the backend checks the plan, then stream the answer only when you have a result. Start with a fake event stream so you can learn the UI without a model API. Add distinct states for checking, answering, cancelled, and retryable failure.
+
+**Done when:** You can stop a reply, ask about a different plan, and show that late events from the first request never appear in the second reply. No instalment date appears before a lookup succeeds.
+
+### 2. Context and harness engineering (Stages 4 and 5)
+
+The **harness** is the application code around the model: it assembles context, runs allowed tools, and handles failures. Store the current fictional plan ID separately from the chat summary. Pass the model only what it needs for this turn. Add a tool allowlist, argument validation, a timeout, and a maximum number of tool calls. Keep the lookup read-only.
+
+**Done when:** “I meant DEMO-99” replaces the old plan ID, a missing record produces no made-up date, and a timeout ends in an explicit retry or offer of human help. See [Anthropic’s agent harness example](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) for how the same idea scales to longer tasks.
+
+### 3. MCP tool integration (Stage 6)
+
+Move the existing lookup behind a local Model Context Protocol (MCP) server. MCP standardizes how the app discovers and calls the tool. Keep the same lookup behavior and validate the plan ID at the server. For remote integrations, check both the caller’s identity and their right to access the requested record; discovering a tool never grants that access.
+
+**Done when:** The app can swap the direct lookup for the MCP version without changing the chat UI, and a rejected lookup or disconnected server produces a clear failure rather than a guessed date. See the [official MCP specification update](https://blog.modelcontextprotocol.io/posts/2026-07-28/).
+
+### 4. Agent evals and traces (Stages 7 and 8)
+
+An **eval** checks whether the agent did the right thing. A **trace** shows the sequence of steps it took. Keep a small set of repeatable conversations: correct plan, ambiguous plan, correction, missing record, and timeout. Check the tool name, plan ID, and final outcome before judging how polished the wording sounds. Record timing and outcome for each step without collecting sensitive transcript contents.
+
+**Done when:** You can change the prompt or model, rerun the same cases, and use a trace to explain which step broke when a test fails. See the [OpenTelemetry agent example](https://opentelemetry.io/docs/demo/services/agent/).
+
+### 5. Conversation analytics and conversion (Stages 7 and 10)
+
+Build a small Angular dashboard from synthetic events. Show four outcomes separately: verified lookup, human handoff, abandonment, and error. Define a conversion as a distinct eligible conversation where the customer explicitly confirms the lookup resolved their request. Divide that count by all distinct eligible conversations, including abandoned ones; report the counts alongside the rate. Keep latency and tool errors beside the funnel so you can investigate where people drop out.
+
+**Done when:** In a fixture of 20 eligible conversations with 8 confirmed resolutions, the dashboard shows 8/20 (40%). Duplicating a confirmation event does not change the number, and the fixture result is not presented as real-world conversion lift.
+
+### 6. Realtime voice and human handoff (Stage 10 stretch lab)
+
+Reuse the same lookup and validation rules through a voice interface. Add interruption handling and a user-approved handoff with a short summary. Measure how long it takes to start speaking after the user finishes, and test what happens when the user corrects the plan while the agent is already speaking.
+
+**Done when:** Interrupting with “Actually, it’s DEMO-99” stops the old audio, prevents stale tool results from being read aloud, and switches the lookup to the corrected plan. See the [OpenAI voice-agent evaluation guide](https://developers.openai.com/cookbook/examples/audio/voice_agent_evaluation).
 
 For the original course, see the [repository README](../README.md).
